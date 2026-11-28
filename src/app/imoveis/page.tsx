@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { SearchFilter } from "@/components/SearchFilter";
 import { PropertyCard } from "@/components/PropertyCard";
+import { DemandaBannerCTA } from "@/components/DemandaBannerCTA";
 import { PROPERTIES_DATA, Property, PROPERTY_TYPES, getLiveProperties } from "@/data/properties";
 import { Search, ArrowUpDown, FilterX, Building2 } from "lucide-react";
 import Link from "next/link";
@@ -140,26 +141,48 @@ async function PropertiesList({ searchParams }: SearchParamsProps) {
 
       {/* Grade de Imóveis */}
       {filteredProperties.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 text-center border border-slate-200 space-y-4 max-w-lg mx-auto my-12 shadow-sm">
-          <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
-            <Search className="w-8 h-8" />
+        <div className="space-y-6 max-w-2xl mx-auto my-8">
+          <div className="bg-white rounded-3xl p-8 sm:p-10 text-center border border-slate-200 space-y-4 shadow-sm">
+            <div className="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto">
+              <Search className="w-8 h-8" />
+            </div>
+            <h3 className="text-xl font-black text-slate-800">Nenhum imóvel encontrado no momento</h3>
+            <p className="text-slate-500 text-sm leading-relaxed">
+              Não encontramos imóveis disponíveis com estes filtros exatos em Caratinga. Mas nossa equipe pode captar ou avisar você assim que surgir!
+            </p>
+            <div className="pt-2">
+              <Link
+                href="/imoveis"
+                className="inline-flex items-center gap-2 py-2.5 px-5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-2xl text-xs sm:text-sm transition-colors"
+              >
+                Limpar todos os filtros
+              </Link>
+            </div>
           </div>
-          <h3 className="text-xl font-black text-slate-800">Nenhum imóvel encontrado</h3>
-          <p className="text-slate-500 text-sm leading-relaxed">
-            Não encontramos imóveis com os critérios selecionados em Caratinga. Tente alterar ou limpar os filtros para ver mais opções.
-          </p>
-          <Link
-            href="/imoveis"
-            className="inline-flex items-center gap-2 py-3 px-6 bg-blue-700 hover:bg-blue-800 text-white font-bold rounded-2xl text-sm transition-colors shadow-md min-h-[48px]"
-          >
-            Ver todos os imóveis
-          </Link>
+
+          {/* Banner de Cadastro de Demanda quando não encontra */}
+          <DemandaBannerCTA
+            tipo={tipo}
+            bairro={bairro}
+            transacao={transacao}
+            precoMax={params.precoMax}
+          />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
+        <div className="space-y-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredProperties.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+
+          {/* Banner de Captação / Demanda ao final da listagem */}
+          <DemandaBannerCTA
+            tipo={tipo}
+            bairro={bairro}
+            transacao={transacao}
+            precoMax={params.precoMax}
+          />
         </div>
       )}
     </div>

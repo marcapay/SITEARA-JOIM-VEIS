@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, MapPin, Home, DollarSign, Bed, Car, RefreshCw } from "lucide-react";
-import { PROPERTY_TYPES, CITIES, NEIGHBORHOODS } from "@/data/properties";
+import { PROPERTY_TYPES, CITIES, NEIGHBORHOODS, CRM_BASE_URL } from "@/data/properties";
 
 interface SearchFilterProps {
   initialTransaction?: string;
@@ -35,6 +35,35 @@ export function SearchFilter({ initialTransaction = "todos", className = "" }: S
     if (maxPrice) params.set("precoMax", maxPrice);
     if (bedrooms) params.set("quartos", bedrooms);
     if (parking) params.set("vagas", parking);
+
+    // Conecta a busca em tempo real à Demanda de Locação do CRM
+    try {
+      const hasCriteria = (transaction && transaction !== "todos") ||
+                          (type && type !== "Todos") ||
+                          (neighborhood && neighborhood !== "Todos") ||
+                          maxPrice || bedrooms || parking;
+
+      if (hasCriteria) {
+        fetch(`${CRM_BASE_URL}/api/properties`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "log_site_search",
+            search: {
+              transacao: transaction,
+              tipo: type,
+              cidade: city,
+              bairro: neighborhood,
+              orcamentoValor: maxPrice,
+              quartos: bedrooms,
+              vagas: parking,
+              createdAt: new Date().toISOString()
+            }
+          }),
+          keepalive: true
+        }).catch(() => {});
+      }
+    } catch {}
 
     router.push(`/imoveis?${params.toString()}`);
   };
