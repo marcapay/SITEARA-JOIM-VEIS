@@ -21,8 +21,8 @@ export const CRM_REGISTERED_USERS: CrmUser[] = [
     id: "crm-user-miguel-pessoal",
     name: "Miguel",
     email: "miguelmr.pessoal@gmail.com",
-    crmCargo: "Proprietário",
-    siteRole: "locador",
+    crmCargo: "Administrador",
+    siteRole: "admin",
   },
   {
     id: "crm-user-miguel-biz",
