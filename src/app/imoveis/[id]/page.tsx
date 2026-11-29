@@ -189,15 +189,26 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
         </div>
       </div>
 
-      {/* 1. Galeria de Fotos Interativa Touch */}
+      {/* 1. Galeria de Fotos Interativa Touch com Proporção Natural */}
       <div className="space-y-3">
-        <div className="relative h-[320px] sm:h-[480px] lg:h-[540px] w-full bg-slate-950 rounded-3xl overflow-hidden shadow-xl group">
+        <div className="relative h-[320px] sm:h-[440px] lg:h-[500px] w-full bg-slate-950 rounded-3xl overflow-hidden shadow-xl group flex items-center justify-center">
+          {/* Fundo suave desfocado para preenchimento de moldura */}
+          <Image
+            src={property.images[activeImageIndex]}
+            alt=""
+            fill
+            unoptimized={typeof property.images[activeImageIndex] === 'string' && property.images[activeImageIndex].startsWith('data:')}
+            className="object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
+            aria-hidden="true"
+          />
+
+          {/* Imagem Principal na Proporção Original e Natural (Sem Cortes) */}
           <Image
             src={property.images[activeImageIndex]}
             alt={`${property.title} - Foto ${activeImageIndex + 1}`}
             fill
             unoptimized={typeof property.images[activeImageIndex] === 'string' && property.images[activeImageIndex].startsWith('data:')}
-            className="object-cover cursor-pointer transition-all duration-300"
+            className="object-contain object-center cursor-pointer transition-all duration-300 relative z-10 p-1 sm:p-2"
             onClick={() => setIsGalleryOpen(true)}
             priority
           />

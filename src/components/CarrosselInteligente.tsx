@@ -157,7 +157,7 @@ export function CarrosselInteligente() {
   const [banners, setBanners] = useState<BannerItem[]>(DEFAULT_BANNERS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [rotationInterval, setRotationInterval] = useState(7000);
+  const [rotationInterval, setRotationInterval] = useState(4500); // 4.5 segundos (mais rápido e dinâmico)
   const [pauseOnHover, setPauseOnHover] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -258,7 +258,7 @@ export function CarrosselInteligente() {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-slate-950 text-white min-h-[360px] sm:min-h-[420px] md:min-h-[460px] flex items-center select-none"
+      className="relative w-full overflow-hidden bg-slate-950 text-white min-h-[220px] sm:min-h-[250px] md:min-h-[280px] h-[220px] sm:h-[250px] md:h-[280px] flex items-center select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -273,87 +273,87 @@ export function CarrosselInteligente() {
         return (
           <div
             key={banner.id || index}
-            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+            className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
               isCurrent ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
             }`}
           >
             <img
               src={banner.imageUrl || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1400&auto=format&fit=crop"}
               alt={banner.title}
-              className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-10000"
+              className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-7000"
             />
             {/* Sobreposição escura parametrizável */}
             <div
-              className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/40"
+              className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/40"
               style={{ backgroundColor: `rgba(2, 6, 23, ${overlayAlpha})` }}
             />
           </div>
         );
       })}
 
-      {/* Conteúdo Central do Banner Ativo */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 md:py-16">
-        <div className="max-w-3xl">
+      {/* Conteúdo Central do Banner Ativo (Formato Banner Compacto) */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-4 sm:py-6">
+        <div className="max-w-2xl sm:max-w-3xl">
           {/* Top Badge: Categoria / Identificação */}
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600/30 text-blue-300 text-xs sm:text-sm font-semibold border border-blue-400/30 backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-2 mb-1.5 sm:mb-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/35 text-blue-300 text-[11px] sm:text-xs font-semibold border border-blue-400/30 backdrop-blur-md">
               {getCategoryIcon(activeBanner.category)}
               <span>{activeBanner.badge || "Destaque Araújo Imóveis"}</span>
             </span>
 
             {/* Selo de Preço se ativado */}
             {activeBanner.showPrice && activeBanner.price && activeBanner.price > 0 && (
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/25 text-emerald-300 text-xs sm:text-sm font-bold border border-emerald-400/30 backdrop-blur-md">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-400/30 backdrop-blur-md">
                 R$ {activeBanner.price.toLocaleString("pt-BR")}{activeBanner.category.includes("locac") ? "/mês" : ""}
               </span>
             )}
 
             {/* Posição no Carrossel */}
-            <span className="text-xs text-slate-400 font-mono ml-auto hidden sm:inline-block">
+            <span className="text-[11px] text-slate-400 font-mono ml-auto hidden sm:inline-block">
               {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
             </span>
           </div>
 
-          {/* Título Principal */}
-          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-tight mb-3 drop-shadow-md">
+          {/* Título Principal (Compacto e Elegante) */}
+          <h2 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug mb-1.5 line-clamp-2 drop-shadow-md">
             {activeBanner.title}
           </h2>
 
           {/* Subtítulo / Descrição */}
-          <p className="text-slate-200 text-sm sm:text-base lg:text-lg mb-6 leading-relaxed max-w-2xl drop-shadow">
+          <p className="text-slate-200 text-xs sm:text-sm mb-3 sm:mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow">
             {activeBanner.subtitle}
           </p>
 
           {/* Botão de Ação (CTA) e Origem */}
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             {activeBanner.ctaTarget === "_blank" ? (
               <a
                 href={activeBanner.ctaLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/30 transition-all active:scale-95 group"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:px-5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
               >
                 <span>{activeBanner.ctaText || "Saiba Mais"}</span>
-                <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </a>
             ) : (
               <Link
                 href={activeBanner.ctaLink || "/comprar"}
-                className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-blue-600/30 transition-all active:scale-95 group"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:px-5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
               >
                 <span>{activeBanner.ctaText || "Conhecer Imóveis"}</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             )}
 
             {/* Informação de Origem / Fonte */}
             {activeBanner.source && (
-              <span className="text-xs text-slate-300/80 bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-700/50 backdrop-blur-sm">
-                Fonte oficial: <strong>{activeBanner.source}</strong>
+              <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
+                Fonte: <strong>{activeBanner.source}</strong>
               </span>
             )}
             {activeBanner.author && !activeBanner.source && (
-              <span className="text-xs text-slate-300/80 bg-slate-900/60 px-3 py-1.5 rounded-lg border border-slate-700/50 backdrop-blur-sm">
+              <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
                 Exclusividade: <strong>{activeBanner.author}</strong>
               </span>
             )}
