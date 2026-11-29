@@ -189,33 +189,23 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
         </div>
       </div>
 
-      {/* 1. Galeria de Fotos Interativa Touch com Proporção Natural */}
-      <div className="space-y-3">
-        <div className="relative h-[320px] sm:h-[440px] lg:h-[500px] w-full bg-slate-950 rounded-3xl overflow-hidden shadow-xl group flex items-center justify-center">
-          {/* Fundo suave desfocado para preenchimento de moldura */}
-          <Image
-            src={property.images[activeImageIndex]}
-            alt=""
-            fill
-            unoptimized={typeof property.images[activeImageIndex] === 'string' && property.images[activeImageIndex].startsWith('data:')}
-            className="object-cover blur-2xl opacity-35 scale-110 pointer-events-none"
-            aria-hidden="true"
-          />
-
-          {/* Imagem Principal na Proporção Original e Natural (Sem Cortes) */}
+      {/* 1. Galeria de Fotos Interativa Touch (Tamanho Compacto e Sem Faixas Cinzas) */}
+      <div className="max-w-4xl mx-auto w-full space-y-3">
+        <div className="relative h-[260px] sm:h-[340px] md:h-[390px] w-full bg-slate-100 rounded-2xl overflow-hidden shadow-lg group flex items-center justify-center border border-slate-200">
+          {/* Imagem Principal em Quadro Limpo sem Faixas Cinzas */}
           <Image
             src={property.images[activeImageIndex]}
             alt={`${property.title} - Foto ${activeImageIndex + 1}`}
             fill
             unoptimized={typeof property.images[activeImageIndex] === 'string' && property.images[activeImageIndex].startsWith('data:')}
-            className="object-contain object-center cursor-pointer transition-all duration-300 relative z-10 p-1 sm:p-2"
+            className="object-cover object-center cursor-pointer transition-all duration-300 hover:scale-[1.02]"
             onClick={() => setIsGalleryOpen(true)}
             priority
           />
 
           {/* Badges de Categoria */}
-          <div className="absolute top-4 left-4 flex gap-2 z-10">
-            <span className={`px-3.5 py-1.5 text-xs font-bold rounded-full shadow-lg backdrop-blur-md ${
+          <div className="absolute top-3.5 left-3.5 flex gap-2 z-10">
+            <span className={`px-3 py-1 text-xs font-bold rounded-full shadow-md backdrop-blur-md ${
               isLaunch 
                 ? 'bg-amber-500 text-white' 
                 : isRent 
@@ -231,17 +221,17 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
             <>
               <button
                 onClick={prevImage}
-                className="absolute left-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white backdrop-blur-md transition-all shadow-md focus:outline-none min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white backdrop-blur-md transition-all shadow-md focus:outline-none min-w-[40px] min-h-[40px] flex items-center justify-center hover:scale-105 active:scale-95 z-20"
                 aria-label="Foto anterior"
               >
-                <ChevronLeft className="w-6 h-6" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
               <button
                 onClick={nextImage}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-3 rounded-full bg-slate-900/60 hover:bg-slate-900 text-white backdrop-blur-md transition-all shadow-md focus:outline-none min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white backdrop-blur-md transition-all shadow-md focus:outline-none min-w-[40px] min-h-[40px] flex items-center justify-center hover:scale-105 active:scale-95 z-20"
                 aria-label="Próxima foto"
               >
-                <ChevronRight className="w-6 h-6" />
+                <ChevronRight className="w-5 h-5" />
               </button>
             </>
           )}
@@ -249,7 +239,7 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
           {/* Indicador de Fotos */}
           <button
             onClick={() => setIsGalleryOpen(true)}
-            className="absolute bottom-4 right-4 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl backdrop-blur-md flex items-center gap-1.5 transition-colors shadow-md"
+            className="absolute bottom-3 right-3 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-lg backdrop-blur-md flex items-center gap-1.5 transition-colors shadow-md z-20"
           >
             <span>Ver todas ({activeImageIndex + 1}/{property.images.length})</span>
           </button>
@@ -257,13 +247,13 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
 
         {/* Miniaturas de Fotos */}
         {property.images.length > 1 && (
-          <div className="flex gap-2.5 overflow-x-auto pb-2 scrollbar-none">
+          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none justify-start sm:justify-center">
             {property.images.map((img, idx) => (
               <button
                 key={idx}
                 onClick={() => setActiveImageIndex(idx)}
-                className={`relative h-20 w-28 rounded-2xl overflow-hidden shrink-0 border-2 transition-all ${
-                  activeImageIndex === idx ? 'border-blue-600 ring-2 ring-blue-300 scale-105' : 'border-transparent opacity-75 hover:opacity-100'
+                className={`relative h-16 w-22 sm:h-18 sm:w-24 rounded-xl overflow-hidden shrink-0 border-2 transition-all ${
+                  activeImageIndex === idx ? 'border-blue-600 ring-2 ring-blue-300 scale-105 shadow-sm' : 'border-transparent opacity-75 hover:opacity-100'
                 }`}
               >
                 <Image 
