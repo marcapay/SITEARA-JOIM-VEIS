@@ -13,9 +13,9 @@ export const SITE_BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || "https://www.araujoimoveiscaratinga.com.br";
 
 export const CRM_BASE_URL =
-  process.env.NEXT_PUBLIC_CRM_URL || "https://crmaraujoimoveis.vercel.app";
+  process.env.NEXT_PUBLIC_CRM_URL || "https://crm.araujoimoveiscaratinga.com.br";
 
-// Base de Usuários cadastrados na aba de Usuários do CRM Araújo Imóveis (https://crmaraujoimoveis.vercel.app/)
+// Base de Usuários cadastrados na aba de Usuários do CRM Araújo Imóveis (https://crm.araujoimoveiscaratinga.com.br/)
 export const CRM_REGISTERED_USERS: CrmUser[] = [
   {
     id: "crm-user-miguel-pessoal",
