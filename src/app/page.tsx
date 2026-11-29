@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SearchFilter } from "@/components/SearchFilter";
+import { CarrosselInteligente } from "@/components/CarrosselInteligente";
 import { PropertyCard } from "@/components/PropertyCard";
 import { FeaturedPropertiesGrid } from "@/components/FeaturedPropertiesGrid";
 import { PROPERTIES_DATA, NEIGHBORHOODS, getWhatsAppLink, getLiveProperties } from "@/data/properties";
@@ -16,40 +17,17 @@ export default async function Home() {
 
   return (
     <>
-      {/* 1. Hero Section com Pesquisa de Imóveis Mobile-First */}
-      <section className="relative w-full bg-slate-900 text-white overflow-hidden py-10 sm:py-16 md:py-20 px-4">
-        {/* Background Image Overlay */}
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="/hero-bg.jpg"
-            alt="Araújo Imóveis - Atendimento em Caratinga"
-            fill
-            className="object-cover object-center opacity-40"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-900/45 to-slate-950/75" />
-        </div>
+      {/* 1. Carrossel Inteligente Intercalado (6 Banners) */}
+      <section className="relative w-full">
+        <CarrosselInteligente />
+      </section>
 
-        <div className="relative z-10 max-w-7xl mx-auto flex flex-col items-center text-center">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-blue-500/20 text-blue-300 text-xs sm:text-sm font-semibold border border-blue-400/30 mb-4 backdrop-blur-md">
-            <ShieldCheck className="w-4 h-4 text-blue-400" /> CRECI-MG J 08993 • Caratinga - MG
-          </span>
-
-          {/* Frase Principal do Hero */}
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight mb-4 text-white max-w-4xl leading-tight uppercase drop-shadow-sm">
-            SEU NOVO LAR ESTÁ NA <span className="text-blue-400">ARAÚJO IMÓVEIS</span>
-          </h1>
-
-          <p className="text-slate-300 text-base sm:text-xl max-w-2xl mb-8 font-normal leading-relaxed">
-            Credibilidade começa no nome. Encontre os melhores imóveis para comprar, alugar ou lançamentos em Caratinga e região.
-          </p>
-
-          {/* Componente de Busca com Filtros e Suspense */}
-          <div className="w-full max-w-4xl text-slate-900 text-left">
-            <Suspense fallback={<div className="bg-white p-6 rounded-3xl h-36 animate-pulse"></div>}>
-              <SearchFilter />
-            </Suspense>
-          </div>
+      {/* 2. Barra de Busca e Filtros Integrada (Floating Search) */}
+      <section className="relative z-30 max-w-6xl mx-auto px-4 -mt-8 sm:-mt-10 mb-8">
+        <div className="text-slate-900 shadow-2xl rounded-2xl overflow-hidden border border-slate-100 bg-white">
+          <Suspense fallback={<div className="bg-white p-6 rounded-2xl h-32 animate-pulse" />}>
+            <SearchFilter />
+          </Suspense>
         </div>
       </section>
 
