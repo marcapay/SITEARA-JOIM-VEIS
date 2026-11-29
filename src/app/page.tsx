@@ -22,8 +22,8 @@ export default async function Home() {
         <CarrosselInteligente />
       </section>
 
-      {/* 2. Barra de Busca e Filtros Integrada (Floating Search) */}
-      <section className="relative z-30 max-w-6xl mx-auto px-4 -mt-4 sm:-mt-6 mb-8">
+      {/* 2. Barra de Busca e Filtros Integrada (Floating Search - sobreposta até a linha indicada) */}
+      <section className="relative z-30 max-w-6xl mx-auto px-4 -mt-20 sm:-mt-24 md:-mt-28 mb-8">
         <div className="text-slate-900 shadow-2xl rounded-2xl overflow-hidden border border-slate-100 bg-white">
           <Suspense fallback={<div className="bg-white p-6 rounded-2xl h-32 animate-pulse" />}>
             <SearchFilter />

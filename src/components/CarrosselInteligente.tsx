@@ -258,7 +258,7 @@ export function CarrosselInteligente() {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-slate-950 text-white min-h-[220px] sm:min-h-[250px] md:min-h-[280px] h-[220px] sm:h-[250px] md:h-[280px] flex items-center select-none"
+      className="relative w-full overflow-hidden bg-slate-950 text-white min-h-[360px] sm:min-h-[400px] md:min-h-[440px] h-[360px] sm:h-[400px] md:h-[440px] flex items-start select-none"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -291,11 +291,11 @@ export function CarrosselInteligente() {
         );
       })}
 
-      {/* Conteúdo Central do Banner Ativo (Formato Banner Compacto) */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-4 sm:py-6">
+      {/* Conteúdo Central do Banner Ativo */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-6 sm:pt-8 md:pt-10 pb-24 sm:pb-28">
         <div className="max-w-2xl sm:max-w-3xl">
           {/* Top Badge: Categoria / Identificação */}
-          <div className="flex flex-wrap items-center gap-2 mb-1.5 sm:mb-2">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/35 text-blue-300 text-[11px] sm:text-xs font-semibold border border-blue-400/30 backdrop-blur-md">
               {getCategoryIcon(activeBanner.category)}
               <span>{activeBanner.badge || "Destaque Araújo Imóveis"}</span>
@@ -314,13 +314,13 @@ export function CarrosselInteligente() {
             </span>
           </div>
 
-          {/* Título Principal (Compacto e Elegante) */}
-          <h2 className="text-lg sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug mb-1.5 line-clamp-2 drop-shadow-md">
+          {/* Título Principal */}
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug mb-2 line-clamp-2 drop-shadow-md">
             {activeBanner.title}
           </h2>
 
           {/* Subtítulo / Descrição */}
-          <p className="text-slate-200 text-xs sm:text-sm mb-3 sm:mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow">
+          <p className="text-slate-200 text-xs sm:text-sm mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow">
             {activeBanner.subtitle}
           </p>
 
@@ -331,7 +331,7 @@ export function CarrosselInteligente() {
                 href={activeBanner.ctaLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:px-5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
               >
                 <span>{activeBanner.ctaText || "Saiba Mais"}</span>
                 <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -339,7 +339,7 @@ export function CarrosselInteligente() {
             ) : (
               <Link
                 href={activeBanner.ctaLink || "/comprar"}
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 sm:px-5 sm:py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
               >
                 <span>{activeBanner.ctaText || "Conhecer Imóveis"}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -366,7 +366,7 @@ export function CarrosselInteligente() {
         type="button"
         onClick={handlePrev}
         aria-label="Banner anterior"
-        className="absolute left-2 sm:left-4 z-30 p-2 sm:p-3 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white border border-white/10 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+        className="absolute left-2 sm:left-4 top-1/3 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white border border-white/10 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
       >
         <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
       </button>
@@ -375,13 +375,13 @@ export function CarrosselInteligente() {
         type="button"
         onClick={handleNext}
         aria-label="Próximo banner"
-        className="absolute right-2 sm:right-4 z-30 p-2 sm:p-3 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white border border-white/10 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
+        className="absolute right-2 sm:right-4 top-1/3 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white border border-white/10 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
       >
         <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
       </button>
 
-      {/* Barra Inferior de Navegação e Bullets */}
-      <div className="absolute bottom-3 left-0 right-0 z-30 flex items-center justify-center gap-2 px-4">
+      {/* Barra Inferior de Navegação e Bullets (Posicionada acima da sobreposição) */}
+      <div className="absolute bottom-24 sm:bottom-28 left-0 right-0 z-30 flex items-center justify-center gap-2 px-4">
         {/* Play / Pause Toggle */}
         <button
           type="button"
