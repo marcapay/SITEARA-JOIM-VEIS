@@ -41,8 +41,25 @@ async function PropertiesList({ searchParams }: SearchParamsProps) {
   const allProperties = await getLiveProperties();
 
   const filteredProperties = allProperties.filter((property: Property) => {
-    if (transacao && transacao !== "todos" && property.transaction !== transacao) {
-      return false;
+    if (transacao && transacao !== "todos") {
+      if (transacao === "investimento") {
+        const isInvest = property.transaction === "lancamento" ||
+                         property.launch === true ||
+                         property.type === "Terreno" ||
+                         property.type === "Comercial" ||
+                         property.type === "Cobertura" ||
+                         property.description?.toLowerCase().includes("invest") ||
+                         property.features?.some(f => f.toLowerCase().includes("invest"));
+        if (!isInvest) return false;
+      } else if (transacao === "comprar") {
+        if (property.transaction !== "comprar" && (property as any).transaction !== "ambos") return false;
+      } else if (transacao === "alugar") {
+        if (property.transaction !== "alugar" && (property as any).transaction !== "ambos") return false;
+      } else if (transacao === "lancamento") {
+        if (property.transaction !== "lancamento") return false;
+      } else if (property.transaction !== transacao) {
+        return false;
+      }
     }
     if (tipo && tipo !== "Todos" && property.type !== tipo) {
       return false;
@@ -91,7 +108,7 @@ async function PropertiesList({ searchParams }: SearchParamsProps) {
             <div className="flex flex-wrap gap-1.5 mt-2">
               {transacao && transacao !== "todos" && (
                 <span className="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-semibold border border-blue-100 capitalize">
-                  {transacao}
+                  {transacao === "lancamento" ? "Imóvel na Planta" : transacao === "investimento" ? "Investimento" : transacao}
                 </span>
               )}
               {tipo && tipo !== "Todos" && (
