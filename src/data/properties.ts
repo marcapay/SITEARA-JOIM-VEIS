@@ -22,6 +22,8 @@ export interface Property {
   launch?: boolean;
   fichaId?: string;
   status: 'Disponível' | 'Reservado' | 'Vendido';
+  qrCodeUrl?: string;
+  publicUrl?: string;
 }
 
 const IMAGINARY_CODES = new Set([
@@ -68,6 +70,17 @@ export function getWhatsAppLink(message?: string): string {
 export function getPropertyWhatsAppLink(property: Property): string {
   const text = `Olá Araújo Imóveis! Tenho interesse no imóvel código #${property.code}: ${property.title} (${property.neighborhood}, ${property.city}) - ${formatCurrency(property.price)}. Gostaria de agendar uma visita!`;
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
+}
+
+export function getPropertyPublicUrl(property: Property): string {
+  if (property.publicUrl) return property.publicUrl;
+  return `https://www.araujoimoveiscaratinga.com.br/imoveis/${property.id}`;
+}
+
+export function getPropertyQrCodeUrl(property: Property, size: number = 260): string {
+  if (property.qrCodeUrl && size === 260) return property.qrCodeUrl;
+  const targetUrl = getPropertyPublicUrl(property);
+  return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=6&data=${encodeURIComponent(targetUrl)}`;
 }
 
 export const CRM_BASE_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.araujoimoveiscaratinga.com.br";

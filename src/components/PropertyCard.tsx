@@ -1,13 +1,18 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Bed, Bath, Car, Maximize2, MessageCircle } from "lucide-react";
-import { Property, formatCurrency, getPropertyWhatsAppLink } from "@/data/properties";
+import { Property, formatCurrency, getPropertyWhatsAppLink, getPropertyQrCodeUrl } from "@/data/properties";
+import { QrCodeModal } from "./QrCodeModal";
 
 interface PropertyCardProps {
   property: Property;
 }
 
 export function PropertyCard({ property }: PropertyCardProps) {
+  const [isQrOpen, setIsQrOpen] = useState(false);
   const isRent = property.transaction === 'alugar';
   const isLaunch = property.transaction === 'lancamento';
 
@@ -45,18 +50,46 @@ export function PropertyCard({ property }: PropertyCardProps) {
 
       {/* Content Body */}
       <div className="p-5 flex flex-col flex-grow">
-        {/* Location */}
-        <p className="text-slate-500 text-xs sm:text-sm font-medium flex items-center gap-1.5 mb-1.5 line-clamp-1">
-          <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
-          <span>{property.neighborhood}, {property.city}</span>
-        </p>
+        {/* Header with Title/Location and QR Code Button */}
+        <div className="flex items-start justify-between gap-2.5 mb-3">
+          <div className="flex-1 min-w-0">
+            {/* Location */}
+            <p className="text-slate-500 text-xs sm:text-sm font-medium flex items-center gap-1.5 mb-1 line-clamp-1">
+              <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+              <span>{property.neighborhood}, {property.city}</span>
+            </p>
 
-        {/* Title */}
-        <h3 className="font-bold text-slate-900 text-base sm:text-lg mb-3 line-clamp-2 group-hover:text-blue-700 transition-colors leading-snug">
-          <Link href={`/imoveis/${property.id}`}>
-            {property.title}
-          </Link>
-        </h3>
+            {/* Title */}
+            <h3 className="font-bold text-slate-900 text-base sm:text-lg line-clamp-2 group-hover:text-blue-700 transition-colors leading-snug">
+              <Link href={`/imoveis/${property.id}`}>
+                {property.title}
+              </Link>
+            </h3>
+          </div>
+
+          {/* QR Code Quick Button (conforme demarcação no catálogo) */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setIsQrOpen(true);
+            }}
+            className="p-1.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-400 rounded-xl transition-all shadow-xs flex flex-col items-center justify-center shrink-0 group/qr active:scale-95 cursor-pointer"
+            title="Escanear ou Baixar QR Code deste Imóvel"
+            aria-label="Abrir QR Code do Imóvel"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getPropertyQrCodeUrl(property, 80)}
+              alt="QR Code"
+              className="w-8 h-8 sm:w-9 sm:h-9 object-contain rounded"
+            />
+            <span className="text-[8px] sm:text-[9px] font-black text-slate-600 group-hover/qr:text-blue-600 tracking-tighter mt-0.5">
+              QR CODE
+            </span>
+          </button>
+        </div>
 
         {/* Property Features Badges */}
         <div className="grid grid-cols-4 gap-1 sm:gap-2 bg-slate-50 p-2.5 rounded-xl text-slate-700 text-xs sm:text-sm mb-4">
@@ -120,6 +153,13 @@ export function PropertyCard({ property }: PropertyCardProps) {
           </a>
         </div>
       </div>
+
+      {/* Modal de QR Code do Imóvel */}
+      <QrCodeModal
+        property={property}
+        isOpen={isQrOpen}
+        onClose={() => setIsQrOpen(false)}
+      />
     </article>
   );
 }
