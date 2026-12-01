@@ -94,6 +94,40 @@ export const CRM_REGISTERED_USERS: CrmUser[] = [
     crmCargo: "Administrador",
     siteRole: "admin",
   },
+  // Clientes — Contrato 1: Rua Professor Olinto, 331 - Apto 01 (Nossa Senhora Aparecida)
+  {
+    id: "usr_prop_patricia_reis",
+    name: "Patricia Ribeiro Alves Reis",
+    email: "patricia.reis@araujoimoveis.com.br",
+    password: "819899",
+    crmCargo: "Proprietário",
+    siteRole: "locador",
+  },
+  {
+    id: "usr_inq_felipe_ferreira",
+    name: "Felipe José Ferreira",
+    email: "felipe.ferreira@araujoimoveis.com.br",
+    password: "020845",
+    crmCargo: "Inquilino",
+    siteRole: "locatario",
+  },
+  // Clientes — Contrato 2: Rua Raimunda Lopes da Cunha, 125 (Bairro Limoeiro)
+  {
+    id: "usr_prop_genadir_silva",
+    name: "Genadir Florentino da Silva",
+    email: "genadir.silva@araujoimoveis.com.br",
+    password: "058493",
+    crmCargo: "Proprietário",
+    siteRole: "locador",
+  },
+  {
+    id: "usr_inq_elisabeth_batalha",
+    name: "Elisabeth Carlos Batalha",
+    email: "elisabeth.batalha@araujoimoveis.com.br",
+    password: "565385",
+    crmCargo: "Inquilino",
+    siteRole: "locatario",
+  },
 ];
 
 export function normalizeCrmRole(rawRole?: string): {
