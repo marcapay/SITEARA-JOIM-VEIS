@@ -238,6 +238,86 @@ export function CarrosselInteligente() {
 
   const activeBanner = banners[currentIndex] || DEFAULT_BANNERS[0];
   const overlayAlpha = (activeBanner.overlayOpacity ?? 45) / 100;
+  const activeTemplate = activeBanner.template || "institucional";
+
+  // Estilos dinâmicos conforme o Modelo de Layout selecionado no Estúdio Araújo
+  const getLayoutClasses = (tpl: string) => {
+    switch (tpl) {
+      case "moderno":
+        return {
+          overlayBg: `linear-gradient(135deg, rgba(2, 6, 23, ${Math.min(0.88, overlayAlpha + 0.15)}) 0%, rgba(15, 23, 42, ${overlayAlpha * 0.55}) 100%)`,
+          wrapperAlign: "max-w-2xl sm:max-w-3xl bg-slate-950/60 backdrop-blur-md border border-sky-400/30 rounded-2xl p-4 sm:p-6 shadow-2xl",
+          badgeRow: "flex flex-wrap items-center gap-2 mb-2.5",
+          badgeClass: "inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-sky-500/25 text-sky-300 text-[11px] sm:text-xs font-semibold border border-sky-400/50 backdrop-blur-md",
+          priceClass: "inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-400/40",
+          titleClass: "text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug mb-2 line-clamp-2 drop-shadow-md",
+          subtitleClass: "text-slate-200 text-xs sm:text-sm mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow",
+          ctaRow: "flex flex-wrap items-center gap-3",
+          ctaClass: "inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/30 transition-all active:scale-95 group",
+          showGoldFrame: false,
+          topAccent: ""
+        };
+      case "premium":
+        return {
+          overlayBg: `radial-gradient(circle at center, rgba(12, 10, 9, ${overlayAlpha * 0.72}) 0%, rgba(5, 5, 8, ${Math.min(0.92, overlayAlpha + 0.35)}) 100%)`,
+          wrapperAlign: "max-w-3xl mx-auto text-center flex flex-col items-center pt-2",
+          badgeRow: "flex flex-wrap items-center justify-center gap-2 mb-3",
+          badgeClass: "inline-flex items-center gap-1.5 px-3 py-0.5 rounded-sm bg-amber-600/20 text-amber-200 text-[11px] sm:text-xs font-semibold uppercase tracking-widest border border-amber-400/50 backdrop-blur-md",
+          priceClass: "inline-flex items-center px-3 py-0.5 rounded-sm bg-slate-950/85 text-amber-300 text-[11px] sm:text-xs font-bold border border-amber-400/50",
+          titleClass: "text-xl sm:text-2xl md:text-3xl font-serif font-bold text-amber-50 tracking-wide leading-snug mb-2.5 line-clamp-2 drop-shadow-md",
+          subtitleClass: "text-amber-100/85 text-xs sm:text-sm mb-4 leading-relaxed max-w-2xl line-clamp-2 drop-shadow",
+          ctaRow: "flex flex-wrap items-center justify-center gap-3",
+          ctaClass: "inline-flex items-center gap-1.5 px-5 py-2 rounded bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md shadow-amber-600/30 transition-all active:scale-95 group",
+          showGoldFrame: true,
+          topAccent: ""
+        };
+      case "comercial":
+        return {
+          overlayBg: `linear-gradient(110deg, rgba(15, 10, 20, ${Math.min(0.92, overlayAlpha + 0.3)}) 0%, rgba(124, 45, 18, ${overlayAlpha * 0.6}) 55%, rgba(0, 0, 0, ${overlayAlpha * 0.2}) 100%)`,
+          wrapperAlign: "max-w-2xl sm:max-w-3xl",
+          badgeRow: "flex flex-wrap items-center gap-2 mb-2",
+          badgeClass: "inline-flex items-center gap-1.5 px-3 py-0.5 rounded bg-orange-500 text-white text-[11px] sm:text-xs font-extrabold uppercase tracking-wide shadow-sm",
+          priceClass: "inline-flex items-center px-3 py-0.5 rounded bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold shadow-sm",
+          titleClass: "text-xl sm:text-2xl md:text-3xl font-black uppercase text-white tracking-tight leading-tight mb-2 line-clamp-2 drop-shadow-md",
+          subtitleClass: "text-orange-50/90 text-xs sm:text-sm mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow",
+          ctaRow: "flex flex-wrap items-center gap-3",
+          ctaClass: "inline-flex items-center gap-1.5 px-5 py-2 rounded-md bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm shadow-md shadow-orange-600/30 transition-all active:scale-95 group",
+          showGoldFrame: false,
+          topAccent: "border-t-4 border-orange-500"
+        };
+      case "minimalista":
+        return {
+          overlayBg: `linear-gradient(180deg, rgba(0, 0, 0, ${overlayAlpha * 0.12}) 0%, rgba(0, 0, 0, ${Math.min(0.88, overlayAlpha + 0.28)}) 100%)`,
+          wrapperAlign: "max-w-2xl sm:max-w-3xl pt-4 sm:pt-6",
+          badgeRow: "flex flex-wrap items-center gap-2 mb-2.5",
+          badgeClass: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-transparent text-white text-[11px] sm:text-xs font-medium uppercase tracking-widest border border-white/60",
+          priceClass: "inline-flex items-center px-2.5 py-0.5 rounded-sm bg-white/15 text-white text-[11px] sm:text-xs font-semibold border border-white/30 backdrop-blur-sm",
+          titleClass: "text-xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight leading-snug mb-2 line-clamp-2 drop-shadow",
+          subtitleClass: "text-white/85 text-xs sm:text-sm mb-4 leading-relaxed max-w-2xl line-clamp-2",
+          ctaRow: "flex flex-wrap items-center gap-3",
+          ctaClass: "inline-flex items-center gap-1.5 px-5 py-2 rounded-sm bg-white hover:bg-slate-100 text-slate-950 font-bold text-xs sm:text-sm shadow transition-all active:scale-95 group",
+          showGoldFrame: false,
+          topAccent: ""
+        };
+      case "institucional":
+      default:
+        return {
+          overlayBg: `linear-gradient(90deg, rgba(10, 20, 45, ${Math.min(0.92, overlayAlpha + 0.32)}) 0%, rgba(15, 23, 42, ${overlayAlpha * 0.78}) 60%, rgba(15, 23, 42, ${overlayAlpha * 0.25}) 100%)`,
+          wrapperAlign: "max-w-2xl sm:max-w-3xl border-l-4 border-blue-500 pl-4 sm:pl-5",
+          badgeRow: "flex flex-wrap items-center gap-2 mb-2",
+          badgeClass: "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-blue-600 text-white text-[11px] sm:text-xs font-semibold shadow-sm",
+          priceClass: "inline-flex items-center px-2.5 py-0.5 rounded bg-emerald-500/90 text-white text-[11px] sm:text-xs font-bold",
+          titleClass: "text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug mb-2 line-clamp-2 drop-shadow-md",
+          subtitleClass: "text-slate-200 text-xs sm:text-sm mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow",
+          ctaRow: "flex flex-wrap items-center gap-3",
+          ctaClass: "inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group",
+          showGoldFrame: false,
+          topAccent: ""
+        };
+    }
+  };
+
+  const layout = getLayoutClasses(activeTemplate);
 
   // Ícone por categoria
   const getCategoryIcon = (category: string) => {
@@ -258,7 +338,7 @@ export function CarrosselInteligente() {
 
   return (
     <div
-      className="relative w-full overflow-hidden bg-slate-950 text-white min-h-[360px] sm:min-h-[400px] md:min-h-[440px] h-[360px] sm:h-[400px] md:h-[440px] flex items-start select-none"
+      className={`relative w-full overflow-hidden bg-slate-950 text-white min-h-[360px] sm:min-h-[400px] md:min-h-[440px] h-[360px] sm:h-[400px] md:h-[440px] flex items-start select-none ${layout.topAccent}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -270,6 +350,7 @@ export function CarrosselInteligente() {
       {/* Imagem de Fundo com Transição Suave */}
       {banners.map((banner, index) => {
         const isCurrent = index === currentIndex;
+        const bLayout = getLayoutClasses(banner.template || "institucional");
         return (
           <div
             key={banner.id || index}
@@ -282,56 +363,63 @@ export function CarrosselInteligente() {
               alt={banner.title}
               className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-7000"
             />
-            {/* Sobreposição escura parametrizável */}
+            {/* Sobreposição parametrizável conforme o modelo de layout */}
             <div
-              className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/60 to-slate-950/40"
-              style={{ backgroundColor: `rgba(2, 6, 23, ${overlayAlpha})` }}
+              className="absolute inset-0"
+              style={{ background: bLayout.overlayBg }}
             />
           </div>
         );
       })}
 
+      {/* Moldura dourada exclusiva para o layout Premium / Luxo */}
+      {layout.showGoldFrame && (
+        <div className="pointer-events-none absolute inset-3 sm:inset-4 z-15 border border-amber-400/40 rounded-lg" />
+      )}
+
       {/* Conteúdo Central do Banner Ativo */}
       <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-6 sm:pt-8 md:pt-10 pb-24 sm:pb-28">
-        <div className="max-w-2xl sm:max-w-3xl">
+        <div className={layout.wrapperAlign}>
           {/* Top Badge: Categoria / Identificação */}
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600/35 text-blue-300 text-[11px] sm:text-xs font-semibold border border-blue-400/30 backdrop-blur-md">
+          <div className={layout.badgeRow}>
+            <span className={layout.badgeClass}>
               {getCategoryIcon(activeBanner.category)}
               <span>{activeBanner.badge || "Destaque Araújo Imóveis"}</span>
             </span>
 
             {/* Selo de Preço se ativado */}
             {activeBanner.showPrice && activeBanner.price && activeBanner.price > 0 && (
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/30 text-emerald-300 text-[11px] sm:text-xs font-bold border border-emerald-400/30 backdrop-blur-md">
-                R$ {activeBanner.price.toLocaleString("pt-BR")}{activeBanner.category.includes("locac") ? "/mês" : ""}
+              <span className={layout.priceClass}>
+                R$ {activeBanner.price.toLocaleString("pt-BR")}{(activeBanner.category || "").includes("locac") ? "/mês" : ""}
               </span>
             )}
 
             {/* Posição no Carrossel */}
-            <span className="text-[11px] text-slate-400 font-mono ml-auto hidden sm:inline-block">
-              {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
-            </span>
+            {activeTemplate !== "premium" && (
+              <span className="text-[11px] text-slate-400 font-mono ml-auto hidden sm:inline-block">
+                {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
+              </span>
+            )}
           </div>
 
           {/* Título Principal */}
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight leading-snug mb-2 line-clamp-2 drop-shadow-md">
+          <h2 className={layout.titleClass}>
             {activeBanner.title}
           </h2>
 
           {/* Subtítulo / Descrição */}
-          <p className="text-slate-200 text-xs sm:text-sm mb-3.5 leading-relaxed max-w-2xl line-clamp-2 drop-shadow">
+          <p className={layout.subtitleClass}>
             {activeBanner.subtitle}
           </p>
 
           {/* Botão de Ação (CTA) e Origem */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className={layout.ctaRow}>
             {activeBanner.ctaTarget === "_blank" ? (
               <a
                 href={activeBanner.ctaLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
+                className={layout.ctaClass}
               >
                 <span>{activeBanner.ctaText || "Saiba Mais"}</span>
                 <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -339,7 +427,7 @@ export function CarrosselInteligente() {
             ) : (
               <Link
                 href={activeBanner.ctaLink || "/comprar"}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-blue-600/30 transition-all active:scale-95 group"
+                className={layout.ctaClass}
               >
                 <span>{activeBanner.ctaText || "Conhecer Imóveis"}</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
