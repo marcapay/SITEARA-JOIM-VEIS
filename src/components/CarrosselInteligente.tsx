@@ -364,10 +364,12 @@ export function CarrosselInteligente() {
               className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-7000"
             />
             {/* Sobreposição parametrizável conforme o modelo de layout */}
-            <div
-              className="absolute inset-0"
-              style={{ background: bLayout.overlayBg }}
-            />
+            {(banner.overlayOpacity ?? 45) > 0 && (
+              <div
+                className="absolute inset-0"
+                style={{ background: bLayout.overlayBg }}
+              />
+            )}
           </div>
         );
       })}
@@ -377,77 +379,103 @@ export function CarrosselInteligente() {
         <div className="pointer-events-none absolute inset-3 sm:inset-4 z-15 border border-amber-400/40 rounded-lg" />
       )}
 
-      {/* Conteúdo Central do Banner Ativo */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-6 sm:pt-8 md:pt-10 pb-24 sm:pb-28">
-        <div className={layout.wrapperAlign}>
-          {/* Top Badge: Categoria / Identificação */}
-          <div className={layout.badgeRow}>
-            <span className={layout.badgeClass}>
-              {getCategoryIcon(activeBanner.category)}
-              <span>{activeBanner.badge || "Destaque Araújo Imóveis"}</span>
-            </span>
+      {/* Conteúdo Central do Banner Ativo (oculto automaticamente se o banner for apenas imagem limpa) */}
+      {(() => {
+        const hasBadge = Boolean((activeBanner.badge || "").trim());
+        const hasPrice = Boolean(activeBanner.showPrice && activeBanner.price && activeBanner.price > 0);
+        const hasTitle = Boolean((activeBanner.title || "").trim());
+        const hasSubtitle = Boolean((activeBanner.subtitle || "").trim());
+        const hasCta = Boolean((activeBanner.ctaText || "").trim());
+        const hasSource = Boolean(activeBanner.source || (activeBanner.author && !activeBanner.source && (hasTitle || hasSubtitle || hasBadge)));
+        const hasAnyContent = hasBadge || hasPrice || hasTitle || hasSubtitle || hasCta;
 
-            {/* Selo de Preço se ativado */}
-            {activeBanner.showPrice && activeBanner.price && activeBanner.price > 0 && (
-              <span className={layout.priceClass}>
-                R$ {activeBanner.price.toLocaleString("pt-BR")}{(activeBanner.category || "").includes("locac") ? "/mês" : ""}
-              </span>
-            )}
+        if (!hasAnyContent) return null;
 
-            {/* Posição no Carrossel */}
-            {activeTemplate !== "premium" && (
-              <span className="text-[11px] text-slate-400 font-mono ml-auto hidden sm:inline-block">
-                {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
-              </span>
-            )}
+        return (
+          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-6 sm:pt-8 md:pt-10 pb-24 sm:pb-28">
+            <div className={layout.wrapperAlign}>
+              {/* Top Badge: Categoria / Identificação */}
+              {(hasBadge || hasPrice) && (
+                <div className={layout.badgeRow}>
+                  {hasBadge && (
+                    <span className={layout.badgeClass}>
+                      {getCategoryIcon(activeBanner.category)}
+                      <span>{activeBanner.badge}</span>
+                    </span>
+                  )}
+
+                  {/* Selo de Preço se ativado */}
+                  {hasPrice && (
+                    <span className={layout.priceClass}>
+                      R$ {activeBanner.price!.toLocaleString("pt-BR")}{(activeBanner.category || "").includes("locac") ? "/mês" : ""}
+                    </span>
+                  )}
+
+                  {/* Posição no Carrossel */}
+                  {activeTemplate !== "premium" && (
+                    <span className="text-[11px] text-slate-400 font-mono ml-auto hidden sm:inline-block">
+                      {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Título Principal */}
+              {hasTitle && (
+                <h2 className={layout.titleClass}>
+                  {activeBanner.title}
+                </h2>
+              )}
+
+              {/* Subtítulo / Descrição */}
+              {hasSubtitle && (
+                <p className={layout.subtitleClass}>
+                  {activeBanner.subtitle}
+                </p>
+              )}
+
+              {/* Botão de Ação (CTA) e Origem */}
+              {(hasCta || hasSource) && (
+                <div className={layout.ctaRow}>
+                  {hasCta && (
+                    activeBanner.ctaTarget === "_blank" ? (
+                      <a
+                        href={activeBanner.ctaLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={layout.ctaClass}
+                      >
+                        <span>{activeBanner.ctaText}</span>
+                        <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={activeBanner.ctaLink || "/comprar"}
+                        className={layout.ctaClass}
+                      >
+                        <span>{activeBanner.ctaText}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </Link>
+                    )
+                  )}
+
+                  {/* Informação de Origem / Fonte */}
+                  {activeBanner.source && (
+                    <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
+                      Fonte: <strong>{activeBanner.source}</strong>
+                    </span>
+                  )}
+                  {activeBanner.author && !activeBanner.source && (hasTitle || hasSubtitle || hasBadge) && (
+                    <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
+                      Exclusividade: <strong>{activeBanner.author}</strong>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-
-          {/* Título Principal */}
-          <h2 className={layout.titleClass}>
-            {activeBanner.title}
-          </h2>
-
-          {/* Subtítulo / Descrição */}
-          <p className={layout.subtitleClass}>
-            {activeBanner.subtitle}
-          </p>
-
-          {/* Botão de Ação (CTA) e Origem */}
-          <div className={layout.ctaRow}>
-            {activeBanner.ctaTarget === "_blank" ? (
-              <a
-                href={activeBanner.ctaLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={layout.ctaClass}
-              >
-                <span>{activeBanner.ctaText || "Saiba Mais"}</span>
-                <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </a>
-            ) : (
-              <Link
-                href={activeBanner.ctaLink || "/comprar"}
-                className={layout.ctaClass}
-              >
-                <span>{activeBanner.ctaText || "Conhecer Imóveis"}</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
-            )}
-
-            {/* Informação de Origem / Fonte */}
-            {activeBanner.source && (
-              <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
-                Fonte: <strong>{activeBanner.source}</strong>
-              </span>
-            )}
-            {activeBanner.author && !activeBanner.source && (
-              <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
-                Exclusividade: <strong>{activeBanner.author}</strong>
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* Setas Laterais de Navegação */}
       <button
