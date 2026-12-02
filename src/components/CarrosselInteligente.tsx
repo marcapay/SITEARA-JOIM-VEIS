@@ -31,6 +31,8 @@ export interface BannerItem {
   ctaTarget?: string;
   badge?: string;
   template?: string;
+  fontFamily?: string;
+  fontSize?: string;
   overlayOpacity?: number;
   imageUrl: string;
   propertyCode?: string;
@@ -319,6 +321,57 @@ export function CarrosselInteligente() {
 
   const layout = getLayoutClasses(activeTemplate);
 
+  const getCustomFontFamily = (fontKey?: string): string | undefined => {
+    switch (fontKey) {
+      case "inter":
+        return "'Inter', sans-serif";
+      case "montserrat":
+        return "'Montserrat', sans-serif";
+      case "playfair":
+        return "'Playfair Display', Georgia, serif";
+      case "poppins":
+        return "'Poppins', sans-serif";
+      case "oswald":
+        return "'Oswald', sans-serif";
+      case "merriweather":
+        return "'Merriweather', Georgia, serif";
+      default:
+        return undefined;
+    }
+  };
+
+  const getCustomTitleSizeClass = (sizeKey?: string): string => {
+    switch (sizeKey) {
+      case "pequeno":
+        return "text-lg sm:text-xl md:text-2xl";
+      case "grande":
+        return "text-2xl sm:text-3xl md:text-4xl";
+      case "extra":
+        return "text-3xl sm:text-4xl md:text-5xl";
+      case "medio":
+      default:
+        return "";
+    }
+  };
+
+  const getCustomSubtitleSizeClass = (sizeKey?: string): string => {
+    switch (sizeKey) {
+      case "pequeno":
+        return "text-[11px] sm:text-xs";
+      case "grande":
+        return "text-sm sm:text-base";
+      case "extra":
+        return "text-base sm:text-lg";
+      case "medio":
+      default:
+        return "";
+    }
+  };
+
+  const customFontFamily = getCustomFontFamily(activeBanner.fontFamily);
+  const customTitleSizeClass = getCustomTitleSizeClass(activeBanner.fontSize);
+  const customSubtitleSizeClass = getCustomSubtitleSizeClass(activeBanner.fontSize);
+
   // Ícone por categoria
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -422,14 +475,20 @@ export function CarrosselInteligente() {
 
               {/* Título Principal */}
               {hasTitle && (
-                <h2 className={layout.titleClass}>
+                <h2
+                  className={`${layout.titleClass} ${customTitleSizeClass}`}
+                  style={customFontFamily ? { fontFamily: customFontFamily } : undefined}
+                >
                   {activeBanner.title}
                 </h2>
               )}
 
               {/* Subtítulo / Descrição */}
               {hasSubtitle && (
-                <p className={layout.subtitleClass}>
+                <p
+                  className={`${layout.subtitleClass} ${customSubtitleSizeClass}`}
+                  style={customFontFamily ? { fontFamily: customFontFamily } : undefined}
+                >
                   {activeBanner.subtitle}
                 </p>
               )}

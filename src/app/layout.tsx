@@ -74,6 +74,12 @@ export default function RootLayout({
       className={`${inter.variable} h-full antialiased scroll-smooth`}
     >
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Merriweather:wght@400;700&display=swap"
+          rel="stylesheet"
+        />
         <JsonLd data={localBusinessJsonLd} />
       </head>
       <body className="min-h-full flex flex-col font-sans text-slate-900 bg-slate-50">
