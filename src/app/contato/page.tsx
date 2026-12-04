@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MapPin, MessageCircle, Send, Clock, ShieldCheck } from "lucide-react";
-import { getWhatsAppLink, WHATSAPP_DISPLAY_PHONE } from "@/data/properties";
+import { getWhatsAppLink, sendSiteLeadToCrm, WHATSAPP_DISPLAY_PHONE } from "@/data/properties";
 
 export default function ContatoPage() {
   const [name, setName] = useState("");
@@ -12,7 +12,24 @@ export default function ContatoPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const msg = `Olá Araújo Imóveis! Mensagem via site:\n\nNome: ${name}\nWhatsApp: ${phone}\nAssunto: ${subject}\nMensagem: ${message}`;
+    const finalidadeMap: Record<string, string> = {
+      "Informações de Imóveis": "comprar",
+      "Agendamento de Visita": "comprar",
+      "Anúncio de Imóvel": "vender",
+      "Administração de Aluguel": "alugar_proprietario",
+      "Avaliação de Imóvel": "avaliacao",
+      "Outros Assuntos": "geral",
+    };
+    sendSiteLeadToCrm({
+      nome: name,
+      telefone: phone,
+      origem: "site_contato",
+      finalidade: finalidadeMap[subject] || "geral",
+      assunto: subject,
+      opcoesSelecionadas: { assunto: subject },
+      mensagem: message,
+    });
+    const msg = `Olá Araújo Imóveis! Mensagem via site [Ref: CONTATO]:\n\nNome: ${name}\nWhatsApp: ${phone}\nAssunto: ${subject}\nMensagem: ${message}`;
     window.open(getWhatsAppLink(msg), "_blank");
   };
 

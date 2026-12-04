@@ -68,8 +68,43 @@ export function getWhatsAppLink(message?: string): string {
 }
 
 export function getPropertyWhatsAppLink(property: Property): string {
-  const text = `Olá Araújo Imóveis! Tenho interesse no imóvel código #${property.code}: ${property.title} (${property.neighborhood}, ${property.city}) - ${formatCurrency(property.price)}. Gostaria de agendar uma visita!`;
+  const finalidade = property.transaction === 'alugar' ? 'aluguel' : property.transaction === 'lancamento' ? 'lançamento' : 'compra';
+  const publicUrl = getPropertyPublicUrl(property);
+  const text = `Olá Araújo Imóveis! Vi no site o imóvel (${finalidade}) ${property.title}, no bairro ${property.neighborhood} - ${property.city}, valor ${formatCurrency(property.price)} [Ref: #${property.code}]. Link: ${publicUrl}. Gostaria de mais informações!`;
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
+}
+
+export interface SiteLeadPayload {
+  nome: string;
+  telefone: string;
+  origem: string;
+  codigoImovel?: string;
+  linkImovel?: string;
+  tipoImovel?: string;
+  valorAnunciado?: string;
+  cidade?: string;
+  bairro?: string;
+  finalidade?: string;
+  assunto?: string;
+  opcoesSelecionadas?: Record<string, string>;
+  mensagem?: string;
+}
+
+/**
+ * Envia contexto estruturado de formulários efetivamente submetidos no site ao CRM Araújo Imóveis.
+ * Não deve ser chamada em simples cliques de botões do WhatsApp.
+ */
+export async function sendSiteLeadToCrm(payload: SiteLeadPayload): Promise<boolean> {
+  try {
+    const res = await fetch(`${CRM_BASE_URL}/api/site-lead`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 export function getPropertyPublicUrl(property: Property): string {

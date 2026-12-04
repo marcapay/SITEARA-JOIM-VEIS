@@ -13,7 +13,8 @@ import {
   getPropertyWhatsAppLink, 
   getWhatsAppLink,
   getPropertyPublicUrl,
-  getPropertyQrCodeUrl
+  getPropertyQrCodeUrl,
+  sendSiteLeadToCrm
 } from "@/data/properties";
 import { PropertyCard } from "@/components/PropertyCard";
 import { 
@@ -160,7 +161,23 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
 
   const handleScheduleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const message = `Olá Araújo Imóveis! Gostaria de agendar uma visita para o imóvel código #${property.code} (${property.title}).\nMeu Nome: ${scheduleName}\nMeu WhatsApp: ${schedulePhone}\nData Preferida: ${scheduleDate}`;
+    const publicUrl = getPropertyPublicUrl(property);
+    sendSiteLeadToCrm({
+      nome: scheduleName,
+      telefone: schedulePhone,
+      origem: "site_imovel_visita",
+      codigoImovel: property.code,
+      linkImovel: publicUrl,
+      tipoImovel: property.type,
+      valorAnunciado: formatCurrency(property.price),
+      cidade: property.city,
+      bairro: property.neighborhood,
+      finalidade: property.transaction,
+      assunto: "Agendamento de Visita",
+      opcoesSelecionadas: { dataPreferida: scheduleDate },
+      mensagem: `Solicitação de visita para ${property.title} (#${property.code}) em ${scheduleDate}.`,
+    });
+    const message = `Olá Araújo Imóveis! Gostaria de agendar uma visita para o imóvel ${property.title} (${property.neighborhood}, ${property.city}) [Ref: #${property.code}].\nLink: ${publicUrl}\nMeu Nome: ${scheduleName}\nMeu WhatsApp: ${schedulePhone}\nData Preferida: ${scheduleDate}`;
     window.open(getWhatsAppLink(message), "_blank");
     setIsScheduleModalOpen(false);
   };
