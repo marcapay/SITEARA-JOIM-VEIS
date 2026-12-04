@@ -67,10 +67,17 @@ export function getWhatsAppLink(message?: string): string {
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encoded}`;
 }
 
-export function getPropertyWhatsAppLink(property: Property): string {
+export function getPropertyWhatsAppLink(property: Property, selectedOptions?: Record<string, string>): string {
   const finalidade = property.transaction === 'alugar' ? 'aluguel' : property.transaction === 'lancamento' ? 'lançamento' : 'compra';
   const publicUrl = getPropertyPublicUrl(property);
-  const text = `Olá Araújo Imóveis! Vi no site o imóvel (${finalidade}) ${property.title}, no bairro ${property.neighborhood} - ${property.city}, valor ${formatCurrency(property.price)} [Ref: #${property.code}]. Link: ${publicUrl}. Gostaria de mais informações!`;
+  const optionsParts = selectedOptions
+    ? Object.entries(selectedOptions)
+        .filter(([, v]) => Boolean(v))
+        .map(([k, v]) => `${k}: ${v}`)
+        .join(' | ')
+    : '';
+  const optionsSnippet = optionsParts ? ` Opções selecionadas: ${optionsParts}.` : '';
+  const text = `Olá Araújo Imóveis! Vi no site o imóvel tipo ${property.type} (${finalidade}) — ${property.title}, no bairro ${property.neighborhood} - ${property.city}, valor ${formatCurrency(property.price)} [Ref: #${property.code}].${optionsSnippet} Link: ${publicUrl}. Gostaria de mais informações!`;
   return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(text)}`;
 }
 
