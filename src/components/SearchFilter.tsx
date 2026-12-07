@@ -7,15 +7,23 @@ import { PROPERTY_TYPES, CITIES, NEIGHBORHOODS, CRM_BASE_URL } from "@/data/prop
 
 interface SearchFilterProps {
   initialTransaction?: string;
+  lockedTransaction?: boolean;
+  lockedLabel?: string;
   className?: string;
 }
 
-export function SearchFilter({ initialTransaction = "todos", className = "" }: SearchFilterProps) {
+export function SearchFilter({
+  initialTransaction = "todos",
+  lockedTransaction = false,
+  lockedLabel,
+  className = ""
+}: SearchFilterProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  const isLocked = lockedTransaction || searchParams.get("locked") === "1";
   const [transaction, setTransaction] = useState<string>(
-    searchParams.get("transacao") || initialTransaction
+    lockedTransaction ? initialTransaction : (searchParams.get("transacao") || initialTransaction)
   );
   const [type, setType] = useState<string>(searchParams.get("tipo") || "Todos");
   const [city, setCity] = useState<string>(searchParams.get("cidade") || "Todas");
@@ -34,6 +42,7 @@ export function SearchFilter({ initialTransaction = "todos", className = "" }: S
 
     const params = new URLSearchParams();
     if (transaction && transaction !== "todos") params.set("transacao", transaction);
+    if (isLocked) params.set("locked", "1");
     if (type && type !== "Todos") params.set("tipo", type);
     if (city && city !== "Todas") params.set("cidade", city);
     if (neighborhood && neighborhood !== "Todos") params.set("bairro", neighborhood);
@@ -74,104 +83,137 @@ export function SearchFilter({ initialTransaction = "todos", className = "" }: S
   };
 
   const handleReset = () => {
-    setTransaction("todos");
     setType("Todos");
     setCity("Todas");
     setNeighborhood("Todos");
     setMaxPrice("");
     setBedrooms("");
     setParking("");
+    if (isLocked) {
+      setTransaction(lockedTransaction ? initialTransaction : (searchParams.get("transacao") || initialTransaction));
+      if (!lockedTransaction) {
+        const lockedTx = searchParams.get("transacao") || initialTransaction;
+        router.push(lockedTx && lockedTx !== "todos" ? `/imoveis?transacao=${encodeURIComponent(lockedTx)}&locked=1` : "/imoveis");
+      }
+      return;
+    }
+    setTransaction("todos");
     router.push("/imoveis");
   };
+
+  const showTab = (key: string) => !isLocked || transaction === key;
 
   return (
     <form
       onSubmit={handleSearch}
       className={`bg-white rounded-3xl p-5 sm:p-7 shadow-xl border border-slate-100 ${className}`}
     >
-      {/* Abas: Comprar / Alugar / Imóvel na Planta / Vender / Investimento / Todos */}
+      {/* Abas: exibe apenas a aba correspondente quando vindo de uma opção específica do cabeçalho */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-6 border-b border-slate-100 pb-4">
         {/* 1. Comprar */}
-        <button
-          type="button"
-          onClick={() => setTransaction("comprar")}
-          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
-            transaction === "comprar"
-              ? "bg-blue-700 text-white shadow-md scale-[1.02]"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-          }`}
-        >
-          Comprar
-        </button>
+        {showTab("comprar") && (
+          <button
+            type="button"
+            onClick={() => setTransaction("comprar")}
+            className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
+              transaction === "comprar"
+                ? "bg-blue-700 text-white shadow-md scale-[1.02]"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            {lockedLabel && transaction === "comprar" ? lockedLabel : "Comprar"}
+          </button>
+        )}
 
         {/* 2. Alugar */}
-        <button
-          type="button"
-          onClick={() => setTransaction("alugar")}
-          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
-            transaction === "alugar"
-              ? "bg-emerald-600 text-white shadow-md scale-[1.02]"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-          }`}
-        >
-          Alugar
-        </button>
+        {showTab("alugar") && (
+          <button
+            type="button"
+            onClick={() => setTransaction("alugar")}
+            className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
+              transaction === "alugar"
+                ? "bg-emerald-600 text-white shadow-md scale-[1.02]"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            {lockedLabel && transaction === "alugar" ? lockedLabel : "Alugar"}
+          </button>
+        )}
 
         {/* 3. Imóvel na Planta */}
-        <button
-          type="button"
-          onClick={() => setTransaction("lancamento")}
-          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
-            transaction === "lancamento"
-              ? "bg-amber-500 text-white shadow-md scale-[1.02]"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-          }`}
-        >
-          Imóvel na Planta
-        </button>
+        {showTab("lancamento") && (
+          <button
+            type="button"
+            onClick={() => setTransaction("lancamento")}
+            className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
+              transaction === "lancamento"
+                ? "bg-amber-500 text-white shadow-md scale-[1.02]"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            {lockedLabel && transaction === "lancamento" ? lockedLabel : "Imóvel na Planta"}
+          </button>
+        )}
+
+        {/* 3B. Loteamentos (quando selecionado no cabeçalho) */}
+        {isLocked && transaction === "loteamentos" && (
+          <button
+            type="button"
+            onClick={() => setTransaction("loteamentos")}
+            className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center bg-emerald-600 text-white shadow-md scale-[1.02]"
+          >
+            {lockedLabel || "Loteamentos"}
+          </button>
+        )}
 
         {/* 4. Vender */}
-        <button
-          type="button"
-          onClick={() => {
-            setTransaction("vender");
-            router.push("/anunciar");
-          }}
-          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center gap-1 ${
-            transaction === "vender"
-              ? "bg-emerald-600 text-white shadow-md scale-[1.02]"
-              : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/60"
-          }`}
-          title="Anunciar seu imóvel para venda na Araújo Imóveis"
-        >
-          Vender
-        </button>
+        {showTab("vender") && (
+          <button
+            type="button"
+            onClick={() => {
+              setTransaction("vender");
+              router.push("/anunciar");
+            }}
+            className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center gap-1 ${
+              transaction === "vender"
+                ? "bg-emerald-600 text-white shadow-md scale-[1.02]"
+                : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/60"
+            }`}
+            title="Anunciar seu imóvel para venda na Araújo Imóveis"
+          >
+            Vender
+          </button>
+        )}
 
         {/* 5. Investimento */}
-        <button
-          type="button"
-          onClick={() => setTransaction("investimento")}
-          className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
-            transaction === "investimento"
-              ? "bg-purple-700 text-white shadow-md scale-[1.02]"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-          }`}
-        >
-          Investimento
-        </button>
+        {showTab("investimento") && (
+          <button
+            type="button"
+            onClick={() => setTransaction("investimento")}
+            className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
+              transaction === "investimento"
+                ? "bg-purple-700 text-white shadow-md scale-[1.02]"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            }`}
+          >
+            Investimento
+          </button>
+        )}
 
         {/* 6. Todos */}
-        <button
-          type="button"
-          onClick={() => setTransaction("todos")}
-          className={`px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
-            transaction === "todos"
-              ? "bg-slate-900 text-white shadow-md scale-[1.02]"
-              : "text-slate-500 hover:bg-slate-100"
-          }`}
-        >
-          Todos
-        </button>
+        {showTab("todos") && (
+          <button
+            type="button"
+            onClick={() => setTransaction("todos")}
+            className={`px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all min-h-[42px] flex items-center justify-center ${
+              transaction === "todos"
+                ? "bg-slate-900 text-white shadow-md scale-[1.02]"
+                : "text-slate-500 hover:bg-slate-100"
+            }`}
+          >
+            Todos
+          </button>
+        )}
       </div>
 
       {/* Inputs de Filtro */}

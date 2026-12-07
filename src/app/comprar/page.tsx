@@ -31,7 +31,7 @@ export default async function ComprarPage() {
 
       {/* Painel de Filtros com Suspense */}
       <Suspense fallback={<div className="bg-white p-6 rounded-3xl h-36 animate-pulse"></div>}>
-        <SearchFilter initialTransaction="comprar" />
+        <SearchFilter initialTransaction="comprar" lockedTransaction />
       </Suspense>
 
       {/* Listagem de Imóveis */}

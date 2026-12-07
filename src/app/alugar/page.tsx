@@ -31,7 +31,7 @@ export default async function AlugarPage() {
 
       {/* Painel de Filtros com Suspense */}
       <Suspense fallback={<div className="bg-white p-6 rounded-3xl h-36 animate-pulse"></div>}>
-        <SearchFilter initialTransaction="alugar" />
+        <SearchFilter initialTransaction="alugar" lockedTransaction />
       </Suspense>
 
       {/* Listagem de Imóveis */}

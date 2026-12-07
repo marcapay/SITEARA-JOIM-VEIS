@@ -49,7 +49,7 @@ export default async function LoteamentosPage() {
 
       {/* Painel de Filtros */}
       <Suspense fallback={<div className="bg-white p-6 rounded-3xl h-36 animate-pulse"></div>}>
-        <SearchFilter initialTransaction="comprar" />
+        <SearchFilter initialTransaction="loteamentos" lockedTransaction lockedLabel="Loteamentos" />
       </Suspense>
 
       {/* Listagem de Imóveis / Lotes */}

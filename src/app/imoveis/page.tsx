@@ -57,6 +57,10 @@ async function PropertiesList({ searchParams }: SearchParamsProps) {
         if (property.transaction !== "alugar" && (property as any).transaction !== "ambos") return false;
       } else if (transacao === "lancamento") {
         if (property.transaction !== "lancamento") return false;
+      } else if (transacao === "loteamentos") {
+        const t = (property.type || "").toLowerCase();
+        const isLote = t.includes("terreno") || t.includes("lote") || t.includes("chacara") || t.includes("rural");
+        if (!isLote) return false;
       } else if (property.transaction !== transacao) {
         return false;
       }
