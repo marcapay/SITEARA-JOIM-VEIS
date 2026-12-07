@@ -26,7 +26,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
             src={coverSrc}
             alt={property.title}
             fill
-            unoptimized={coverSrc.startsWith('data:')}
+            unoptimized={typeof coverSrc === 'string' && coverSrc.startsWith('data:')}
             className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />

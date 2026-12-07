@@ -98,6 +98,15 @@ export default function PropertyDetailsPage({ params }: PropertyDetailsPageProps
         });
         if (isMounted && found) {
           setProperty(found);
+          const imgs = Array.isArray(found.images) ? found.images : [];
+          let initialIdx = 0;
+          if (found.coverImage) {
+            const matchIdx = imgs.findIndex(u => u === found.coverImage);
+            if (matchIdx >= 0) initialIdx = matchIdx;
+          } else if (typeof found.coverPhotoIndex === "number" && found.coverPhotoIndex >= 0 && found.coverPhotoIndex < imgs.length) {
+            initialIdx = found.coverPhotoIndex;
+          }
+          setActiveImageIndex(initialIdx);
           setLoading(false);
           return;
         }
