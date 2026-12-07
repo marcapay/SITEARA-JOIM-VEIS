@@ -18,6 +18,9 @@ export interface Property {
   description: string;
   features: string[];
   images: string[];
+  coverImage?: string;
+  coverPhotoIndex?: number | null;
+  coverUpdatedAt?: string;
   featured?: boolean;
   launch?: boolean;
   fichaId?: string;
@@ -59,6 +62,53 @@ export const WHATSAPP_DISPLAY_PHONE = "+55 33 3040-0919";
 
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(value);
+}
+
+const DEFAULT_PROPERTY_FALLBACK_IMAGE =
+  "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1200&auto=format&fit=crop";
+
+/**
+ * Retorna exatamente a foto marcada como "Capa" no CRM (com versionamento ?v= para invalidar cache).
+ * Só utiliza images[0] caso nenhuma capa tenha sido marcada explicitamente.
+ */
+export function getPropertyCoverImage(property?: Partial<Property> | null): string {
+  if (!property) return DEFAULT_PROPERTY_FALLBACK_IMAGE;
+
+  const images = Array.isArray(property.images) ? property.images.filter(Boolean) : [];
+  let chosen = "";
+
+  if (typeof property.coverImage === "string" && property.coverImage.trim()) {
+    chosen = property.coverImage.trim();
+  } else if (
+    typeof property.coverPhotoIndex === "number" &&
+    Number.isInteger(property.coverPhotoIndex) &&
+    property.coverPhotoIndex >= 0 &&
+    property.coverPhotoIndex < images.length
+  ) {
+    chosen = images[property.coverPhotoIndex];
+  } else if (images.length > 0) {
+    chosen = images[0];
+  } else {
+    return DEFAULT_PROPERTY_FALLBACK_IMAGE;
+  }
+
+  if (!chosen || chosen.startsWith("data:")) return chosen || DEFAULT_PROPERTY_FALLBACK_IMAGE;
+
+  const versionRaw = property.coverUpdatedAt;
+  if (!versionRaw) return chosen;
+
+  const parsedMs = Date.parse(String(versionRaw));
+  const versionToken = !Number.isNaN(parsedMs) ? String(parsedMs) : String(versionRaw).replace(/[^a-zA-Z0-9_-]/g, "");
+  if (!versionToken) return chosen;
+
+  try {
+    const parsedUrl = new URL(chosen);
+    parsedUrl.searchParams.set("v", versionToken);
+    return parsedUrl.toString();
+  } catch {
+    const sep = chosen.includes("?") ? "&" : "?";
+    return `${chosen}${sep}v=${encodeURIComponent(versionToken)}`;
+  }
 }
 
 export function getWhatsAppLink(message?: string): string {

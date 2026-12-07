@@ -166,13 +166,14 @@ export function CarrosselInteligente() {
   const touchStartXRef = useRef<number | null>(null);
   const touchEndXRef = useRef<number | null>(null);
 
-  // Carregar banners ao vivo da API do CRM
+  // Carregar banners ao vivo da API do CRM (com invalidação de cache)
   useEffect(() => {
+    let active = true;
     async function fetchBanners() {
       try {
         const crmUrl = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.araujoimoveiscaratinga.com.br";
-        const res = await fetch(`${crmUrl}/api/site-banners`, { cache: "no-store" });
-        if (res.ok) {
+        const res = await fetch(`${crmUrl}/api/site-banners?_t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok && active) {
           const data = await res.json();
           if (Array.isArray(data.banners) && data.banners.length > 0) {
             setBanners(data.banners);
@@ -190,6 +191,12 @@ export function CarrosselInteligente() {
     }
 
     fetchBanners();
+    const handleFocus = () => fetchBanners();
+    window.addEventListener("focus", handleFocus);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", handleFocus);
+    };
   }, []);
 
   // Rotação Automática do Carrossel
@@ -412,9 +419,12 @@ export function CarrosselInteligente() {
             }`}
           >
             <img
+              key={`${banner.id || index}-${banner.imageUrl || ""}`}
               src={banner.imageUrl || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1400&auto=format&fit=crop"}
               alt={banner.title}
-              className="w-full h-full object-cover object-center transform scale-105 transition-transform duration-7000"
+              loading={isCurrent ? "eager" : "lazy"}
+              decoding="async"
+              className="w-full h-full object-cover object-center transition-transform duration-700"
             />
             {/* Sobreposição parametrizável conforme o modelo de layout */}
             {(banner.overlayOpacity ?? 45) > 0 && (

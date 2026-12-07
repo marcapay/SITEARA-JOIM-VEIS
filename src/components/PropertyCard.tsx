@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Bed, Bath, Car, Maximize2, MessageCircle } from "lucide-react";
-import { Property, formatCurrency, getPropertyWhatsAppLink, getPropertyQrCodeUrl } from "@/data/properties";
+import { Property, formatCurrency, getPropertyWhatsAppLink, getPropertyQrCodeUrl, getPropertyCoverImage } from "@/data/properties";
 import { QrCodeModal } from "./QrCodeModal";
 
 interface PropertyCardProps {
@@ -15,6 +15,7 @@ export function PropertyCard({ property }: PropertyCardProps) {
   const [isQrOpen, setIsQrOpen] = useState(false);
   const isRent = property.transaction === 'alugar';
   const isLaunch = property.transaction === 'lancamento';
+  const coverSrc = getPropertyCoverImage(property);
 
   return (
     <article className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-100 flex flex-col group h-full">
@@ -22,11 +23,11 @@ export function PropertyCard({ property }: PropertyCardProps) {
       <div className="relative h-56 sm:h-64 w-full bg-slate-200 overflow-hidden">
         <Link href={`/imoveis/${property.id}`} className="block w-full h-full">
           <Image
-            src={property.images && property.images[0] ? property.images[0] : "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1200&auto=format&fit=crop"}
+            src={coverSrc}
             alt={property.title}
             fill
-            unoptimized={typeof property.images?.[0] === 'string' && property.images[0].startsWith('data:')}
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            unoptimized={coverSrc.startsWith('data:')}
+            className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
         </Link>
