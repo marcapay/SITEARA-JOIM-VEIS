@@ -51,10 +51,15 @@ export function FeaturedPropertiesGrid({ initialProperties }: FeaturedProperties
           } catch {}
         }
 
-        if (isMounted) {
-          const realFeatured = liveCrmProps
-            .filter((p) => !isImaginaryProperty(p) && p.featured !== false);
-          setProperties(realFeatured);
+        if (isMounted && liveCrmProps.length > 0) {
+          const validPublished = liveCrmProps.filter(
+            (p) => !isImaginaryProperty(p) && (p as any).publicarNoSite !== false
+          );
+          const explicitlyFeatured = validPublished.filter((p) => p.featured === true);
+          const nextToDisplay = explicitlyFeatured.length > 0 ? explicitlyFeatured : validPublished;
+          if (nextToDisplay.length > 0) {
+            setProperties(nextToDisplay);
+          }
         }
       } catch (e) {
         console.warn("Client live properties refresh error:", e);

@@ -13,7 +13,10 @@ export const revalidate = 0;
 
 export default async function Home() {
   const allProperties = await getLiveProperties();
-  const featuredProperties = allProperties.filter((p) => p.featured);
+  const publishedProperties = allProperties.filter((p) => (p as any).publicarNoSite !== false);
+  const explicitlyFeatured = publishedProperties.filter((p) => p.featured === true);
+  // Se houver imóveis marcados como Destaque, prioriza-os; caso contrário exibe todos os imóveis publicados
+  const featuredProperties = explicitlyFeatured.length > 0 ? explicitlyFeatured : publishedProperties;
 
   return (
     <>
