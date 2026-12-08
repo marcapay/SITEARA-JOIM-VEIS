@@ -155,13 +155,18 @@ const DEFAULT_BANNERS: BannerItem[] = [
   }
 ];
 
-export function CarrosselInteligente() {
+interface CarrosselInteligenteProps {
+  onHideBannersChange?: (hidden: boolean) => void;
+}
+
+export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligenteProps = {}) {
   const [banners, setBanners] = useState<BannerItem[]>(DEFAULT_BANNERS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [rotationInterval, setRotationInterval] = useState(4500); // 4.5 segundos (mais rápido e dinâmico)
   const [pauseOnHover, setPauseOnHover] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
+  const [isHidden, setIsHidden] = useState(false);
 
   const touchStartXRef = useRef<number | null>(null);
   const touchEndXRef = useRef<number | null>(null);
@@ -183,6 +188,10 @@ export function CarrosselInteligente() {
           }
           if (data.settings?.pauseOnHover !== undefined) {
             setPauseOnHover(data.settings.pauseOnHover);
+          }
+          if (typeof data.settings?.hideBanners === "boolean") {
+            setIsHidden(data.settings.hideBanners);
+            onHideBannersChange?.(data.settings.hideBanners);
           }
         }
       } catch (err) {
@@ -244,6 +253,10 @@ export function CarrosselInteligente() {
     touchStartXRef.current = null;
     touchEndXRef.current = null;
   };
+
+  if (isHidden) {
+    return null;
+  }
 
   const activeBanner = banners[currentIndex] || DEFAULT_BANNERS[0];
   const overlayAlpha = (activeBanner.overlayOpacity ?? 45) / 100;

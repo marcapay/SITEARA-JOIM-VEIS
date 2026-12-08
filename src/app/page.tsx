@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { SearchFilter } from "@/components/SearchFilter";
-import { CarrosselInteligente } from "@/components/CarrosselInteligente";
+import { HomeHeroSection } from "@/components/HomeHeroSection";
 import { PropertyCard } from "@/components/PropertyCard";
 import { FeaturedPropertiesGrid } from "@/components/FeaturedPropertiesGrid";
 import { PROPERTIES_DATA, NEIGHBORHOODS, getWhatsAppLink, getLiveProperties } from "@/data/properties";
@@ -11,8 +11,31 @@ import { Tag, Key, Sparkles, PlusCircle, ShieldCheck, MapPin, ChevronRight, Mess
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+async function getInitialHideBanners(): Promise<boolean> {
+  try {
+    const crmUrl = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.araujoimoveiscaratinga.com.br";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(`${crmUrl}/api/site-banners?_t=${Date.now()}`, {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      return Boolean(data?.settings?.hideBanners);
+    }
+  } catch {
+    // fallback: exibir banners normalmente
+  }
+  return false;
+}
+
 export default async function Home() {
-  const allProperties = await getLiveProperties();
+  const [allProperties, initialHideBanners] = await Promise.all([
+    getLiveProperties(),
+    getInitialHideBanners(),
+  ]);
   const publishedProperties = allProperties.filter((p) => (p as any).publicarNoSite !== false);
   const explicitlyFeatured = publishedProperties.filter((p) => p.featured === true);
   // Se houver imóveis marcados como Destaque, prioriza-os; caso contrário exibe todos os imóveis publicados
@@ -20,19 +43,14 @@ export default async function Home() {
 
   return (
     <>
-      {/* 1. Carrossel Inteligente Intercalado (6 Banners) */}
-      <section className="relative w-full">
-        <CarrosselInteligente />
-      </section>
-
-      {/* 2. Barra de Busca e Filtros Integrada (Floating Search - sobreposta até a linha indicada) */}
-      <section className="relative z-30 max-w-6xl mx-auto px-4 -mt-20 sm:-mt-24 md:-mt-28 mb-8">
+      {/* 1 & 2. Carrossel Inteligente (pode ser ocultado pelo CRM) + Barra de Busca Integrada */}
+      <HomeHeroSection initialHideBanners={initialHideBanners}>
         <div className="text-slate-900 shadow-2xl rounded-2xl overflow-hidden border border-slate-100 bg-white">
           <Suspense fallback={<div className="bg-white p-6 rounded-2xl h-32 animate-pulse" />}>
             <SearchFilter />
           </Suspense>
         </div>
-      </section>
+      </HomeHeroSection>
 
       {/* 2. Botões Rápidos de Ação Touch (4 Botões) */}
       <section className="py-8 px-4 bg-white border-b border-slate-100">
