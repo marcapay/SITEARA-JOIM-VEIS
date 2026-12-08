@@ -37,9 +37,10 @@ export default async function Home() {
     getInitialHideBanners(),
   ]);
   const publishedProperties = allProperties.filter((p) => (p as any).publicarNoSite !== false);
-  const explicitlyFeatured = publishedProperties.filter((p) => p.featured === true);
-  // Se houver imóveis marcados como Destaque, prioriza-os; caso contrário exibe todos os imóveis publicados
-  const featuredProperties = explicitlyFeatured.length > 0 ? explicitlyFeatured : publishedProperties;
+  // Prioriza imóveis marcados como Destaque no topo, mas sempre exibe todos os imóveis publicados
+  const featuredProperties = [...publishedProperties].sort(
+    (a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+  );
 
   return (
     <>

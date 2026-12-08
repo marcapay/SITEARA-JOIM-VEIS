@@ -55,8 +55,8 @@ export function FeaturedPropertiesGrid({ initialProperties }: FeaturedProperties
           const validPublished = liveCrmProps.filter(
             (p) => !isImaginaryProperty(p) && (p as any).publicarNoSite !== false
           );
-          const explicitlyFeatured = validPublished.filter((p) => p.featured === true);
-          const nextToDisplay = explicitlyFeatured.length > 0 ? explicitlyFeatured : validPublished;
+          // Prioriza imóveis marcados como Destaque no topo, mas sempre mantém todos os publicados visíveis
+          const nextToDisplay = [...validPublished].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
           if (nextToDisplay.length > 0) {
             setProperties(nextToDisplay);
           }
