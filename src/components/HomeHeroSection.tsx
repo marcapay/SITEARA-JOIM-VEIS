@@ -45,7 +45,7 @@ export function HomeHeroSection({ initialHideBanners, children }: HomeHeroSectio
           <CarrosselInteligente onHideBannersChange={setHideBanners} />
         </section>
       ) : (
-        <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0a1226] via-[#0f1d3d] to-[#172b59] pt-10 pb-24 sm:pt-14 sm:pb-28 px-4 border-b border-blue-900/40">
+        <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0a1226] via-[#0f1d3d] to-[#172b59] pt-14 pb-28 sm:pt-20 sm:pb-32 px-4 border-b border-blue-900/40">
           {/* Brilho sutil de fundo */}
           <div
             aria-hidden="true"
@@ -79,8 +79,8 @@ export function HomeHeroSection({ initialHideBanners, children }: HomeHeroSectio
       <section
         className={
           hideBanners
-            ? "relative z-30 max-w-6xl mx-auto px-4 -mt-14 sm:-mt-16 mb-8"
-            : "relative z-30 max-w-6xl mx-auto px-4 -mt-20 sm:-mt-24 md:-mt-28 mb-8"
+            ? "relative z-30 w-full max-w-7xl mx-auto px-4 -mt-16 sm:-mt-20 mb-10"
+            : "relative z-30 w-full max-w-7xl mx-auto px-4 -mt-20 sm:-mt-24 md:-mt-28 mb-8"
         }
       >
         {children}

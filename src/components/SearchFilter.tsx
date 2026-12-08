@@ -106,7 +106,7 @@ export function SearchFilter({
   return (
     <form
       onSubmit={handleSearch}
-      className={`bg-white rounded-3xl p-5 sm:p-7 shadow-xl border border-slate-100 ${className}`}
+      className={`w-full bg-white rounded-3xl p-6 sm:p-8 lg:p-9 shadow-xl border border-slate-100 ${className}`}
     >
       {/* Abas: exibe apenas a aba correspondente quando vindo de uma opção específica do cabeçalho */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-6 border-b border-slate-100 pb-4">
@@ -217,7 +217,7 @@ export function SearchFilter({
       </div>
 
       {/* Inputs de Filtro */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 mb-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-6">
         {/* Tipo de Imóvel */}
         <div>
           <label className="block text-xs font-semibold text-slate-600 mb-1 flex items-center gap-1">
