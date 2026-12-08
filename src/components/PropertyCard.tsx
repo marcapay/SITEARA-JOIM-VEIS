@@ -106,12 +106,23 @@ export function PropertyCard({ property }: PropertyCardProps) {
               <span className="font-semibold">{property.bathrooms} <span className="hidden sm:inline font-normal text-slate-500">ban</span></span>
             </div>
           )}
-          {property.parkingSpots > 0 && (
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 text-center" title="Vagas de Garagem">
-              <Car className="w-4 h-4 text-slate-500" />
-              <span className="font-semibold">{property.parkingSpots} <span className="hidden sm:inline font-normal text-slate-500">vagas</span></span>
-            </div>
-          )}
+          {(property.parkingSpots > 0 || (property.vagasCarro || 0) > 0 || (property.vagasMoto || 0) > 0) && (() => {
+            const carros = Number(property.vagasCarro) || 0;
+            const motos = Number(property.vagasMoto) || 0;
+            const hasSplit = property.vagasCarro !== undefined || property.vagasMoto !== undefined;
+            const parts: string[] = [];
+            if (hasSplit) {
+              if (carros > 0) parts.push(`${carros} ${carros === 1 ? 'carro' : 'carros'}`);
+              if (motos > 0) parts.push(`${motos} ${motos === 1 ? 'moto' : 'motos'}`);
+            }
+            const label = parts.length > 0 ? parts.join(' • ') : `${property.parkingSpots} ${property.parkingSpots === 1 ? 'vaga' : 'vagas'}`;
+            return (
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-1 text-center" title={`Garagem: ${label}`}>
+                <Car className="w-4 h-4 text-slate-500 shrink-0" />
+                <span className="font-semibold text-[11px] sm:text-xs leading-tight">{label}</span>
+              </div>
+            );
+          })()}
           {property.area > 0 && (
             <div className="flex flex-col sm:flex-row items-center justify-center gap-1 text-center" title="Área Total">
               <Maximize2 className="w-4 h-4 text-slate-500" />

@@ -14,6 +14,8 @@ export interface Property {
   bathrooms: number;
   suites: number;
   parkingSpots: number;
+  vagasCarro?: number;
+  vagasMoto?: number;
   area: number; // m²
   description: string;
   features: string[];
