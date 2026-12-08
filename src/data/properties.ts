@@ -178,48 +178,66 @@ export function getPropertyQrCodeUrl(property: Property, size: number = 260): st
 export const CRM_BASE_URL = process.env.NEXT_PUBLIC_CRM_URL || "https://crm.araujoimoveiscaratinga.com.br";
 export const CLOUD_STORE_URL = "https://api.restful-api.dev/objects/ff808181a09d98f701a1f4330be964d4";
 
+// Cache em memória do servidor Next.js com o último catálogo válido (evita exibir lista vazia em oscilações de rede)
+let lastKnownGoodProperties: Property[] = [];
+
+async function fetchJsonWithTimeout(url: string, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: "GET",
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
- * Busca exclusivamente os imóveis reais cadastrados e publicados via CRM em tempo real.
+ * Busca exclusivamente os imóveis reais cadastrados e publicados via CRM em tempo real,
+ * com retentativas automáticas, espelho de backup e proteção contra queda intermitente.
  */
 export async function getLiveProperties(): Promise<Property[]> {
   let liveCrmProps: Property[] = [];
 
-  // 1. Tenta carregar do endpoint oficial do CRM
-  try {
-    const res = await fetch(`${CRM_BASE_URL}/api/properties`, {
-      method: "GET",
-      cache: "no-store",
-    });
-
-    if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        liveCrmProps = data;
-      }
+  // 1. Tenta carregar do endpoint oficial do CRM com até 3 tentativas rápidas
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const data = await fetchJsonWithTimeout(`${CRM_BASE_URL}/api/properties`, 6000);
+    if (Array.isArray(data) && data.length > 0) {
+      liveCrmProps = data;
+      break;
     }
-  } catch (err) {
-    console.warn("CRM /api/properties indisponível no momento, tentando fallback de nuvem:", err);
+    if (attempt < 3) {
+      await new Promise((r) => setTimeout(r, 350 * attempt));
+    }
   }
 
-  // 2. Se o CRM não respondeu, consulta o repositório de nuvem compartilhado
+  // 2. Se o CRM oscilou, consulta o espelho secundário na nuvem
   if (liveCrmProps.length === 0) {
-    try {
-      const cloudRes = await fetch(CLOUD_STORE_URL, {
-        method: "GET",
-        cache: "no-store",
-      });
-      if (cloudRes.ok) {
-        const cloudJson = await cloudRes.json();
-        if (cloudJson?.data?.list && Array.isArray(cloudJson.data.list)) {
-          liveCrmProps = cloudJson.data.list;
-        }
-      }
-    } catch (cloudErr) {
-      console.warn("Fallback de nuvem indisponível:", cloudErr);
+    const cloudJson = await fetchJsonWithTimeout(CLOUD_STORE_URL, 5000);
+    if (cloudJson?.data?.list && Array.isArray(cloudJson.data.list) && cloudJson.data.list.length > 0) {
+      liveCrmProps = cloudJson.data.list;
     }
   }
 
-  return liveCrmProps.filter((p) => !isImaginaryProperty(p));
+  const cleaned = liveCrmProps.filter((p) => !isImaginaryProperty(p));
+  if (cleaned.length > 0) {
+    lastKnownGoodProperties = cleaned;
+    return cleaned;
+  }
+
+  // 3. Fallback em memória do último catálogo válido (impede "Nenhum imóvel publicado" em falhas transitórias)
+  if (lastKnownGoodProperties.length > 0) {
+    return lastKnownGoodProperties;
+  }
+
+  return [];
 }
 
 /**
