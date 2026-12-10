@@ -484,11 +484,6 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
                     </div>
                   );
                 })}
-
-                {/* Contador discreto no canto superior direito da moldura */}
-                <div className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/15 text-[11px] font-mono text-slate-200">
-                  {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
-                </div>
               </div>
             </div>
 
@@ -619,23 +614,23 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
         </div>
       </div>
 
-      {/* Setas Laterais (aparecem suavemente apenas ao passar o mouse sobre o banner) */}
+      {/* Setas Laterais limpas (apenas o ícone, sem círculo, aparecem ao passar o mouse) */}
       <button
         type="button"
         onClick={handlePrev}
         aria-label="Banner anterior"
-        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-slate-950/65 hover:bg-slate-900/90 text-white border border-white/15 backdrop-blur-md shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-105 active:scale-95"
+        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 p-2 text-white/85 hover:text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-110 active:scale-95"
       >
-        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+        <ChevronLeft className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
       </button>
 
       <button
         type="button"
         onClick={handleNext}
         aria-label="Próximo banner"
-        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-slate-950/65 hover:bg-slate-900/90 text-white border border-white/15 backdrop-blur-md shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-105 active:scale-95"
+        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 p-2 text-white/85 hover:text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.75)] opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-110 active:scale-95"
       >
-        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+        <ChevronRight className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
       </button>
     </div>
   );
