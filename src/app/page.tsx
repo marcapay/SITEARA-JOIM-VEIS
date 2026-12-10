@@ -274,10 +274,10 @@ export default async function Home() {
 
             <button
               type="submit"
-              className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2 text-base transition-all shadow-lg active:scale-98 min-h-[52px]"
+              className="w-full py-3.5 px-4 sm:px-6 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl flex items-center justify-center gap-2.5 text-sm sm:text-base leading-none transition-all shadow-lg active:scale-98 min-h-[52px]"
             >
-              <Send className="w-5 h-5" />
-              <span>Enviar Mensagem para o WhatsApp</span>
+              <Send className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+              <span className="text-center">Enviar Mensagem para o WhatsApp</span>
             </button>
           </form>
         </div>

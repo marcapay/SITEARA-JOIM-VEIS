@@ -29,6 +29,7 @@ export function Header() {
   const closeMenu = () => setIsMenuOpen(false);
 
   return (
+    <>
     <header className="bg-slate-900/95 backdrop-blur-md text-white sticky top-0 z-50 shadow-lg border-b border-slate-800/80">
       {/* Main Nav Bar */}
       <div className="max-w-[1400px] mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4">
@@ -149,10 +150,11 @@ export function Header() {
           </button>
         </div>
       </div>
+    </header>
 
-      {/* Mobile Drawer Overlay */}
+      {/* Mobile Drawer Overlay (fora do header para não sofrer clipping do backdrop-blur) */}
       {isMenuOpen && (
-        <div className="lg:hidden fixed inset-0 top-[60px] z-40 bg-slate-950/95 backdrop-blur-xl flex flex-col justify-between p-5 animate-in slide-in-from-top duration-300 overflow-y-auto">
+        <div className="lg:hidden fixed inset-x-0 top-[64px] bottom-0 z-[60] bg-slate-950/98 backdrop-blur-xl text-white flex flex-col justify-between p-5 animate-in slide-in-from-top duration-200 overflow-y-auto">
           <nav className="flex flex-col gap-4">
             {/* Área do Cliente */}
             <Link
@@ -289,6 +291,6 @@ export function Header() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
