@@ -35,6 +35,8 @@ export interface BannerItem {
   fontSize?: string;
   overlayOpacity?: number;
   imageUrl: string;
+  imageFit?: "cover" | "contain";
+  imagePosition?: "center" | "top" | "bottom";
   propertyCode?: string;
   showPrice?: boolean;
   price?: number;
@@ -409,9 +411,24 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
     }
   };
 
+  const hasBadge = Boolean((activeBanner.badge || "").trim());
+  const hasPrice = Boolean(activeBanner.showPrice && activeBanner.price && activeBanner.price > 0);
+  const hasTitle = Boolean((activeBanner.title || "").trim());
+  const hasSubtitle = Boolean((activeBanner.subtitle || "").trim());
+  const hasCta = Boolean((activeBanner.ctaText || "").trim());
+  const hasSource = Boolean(activeBanner.source || (activeBanner.author && !activeBanner.source && (hasTitle || hasSubtitle || hasBadge)));
+  const hasAnyContent = hasBadge || hasPrice || hasTitle || hasSubtitle || hasCta;
+
+  const getObjectFitClass = (fit?: string) => (fit === "contain" ? "object-contain" : "object-cover");
+  const getObjectPosClass = (pos?: string) => {
+    if (pos === "top") return "object-top";
+    if (pos === "bottom") return "object-bottom";
+    return "object-center";
+  };
+
   return (
     <div
-      className={`relative w-full overflow-hidden bg-slate-950 text-white min-h-[360px] sm:min-h-[400px] md:min-h-[440px] h-[360px] sm:h-[400px] md:h-[440px] flex items-start select-none ${layout.topAccent}`}
+      className={`relative w-full overflow-hidden bg-[#081023] text-white select-none border-b border-blue-950/60 ${layout.topAccent}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -420,59 +437,66 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
       aria-roledescription="carousel"
       aria-label="Carrossel Inteligente Araújo Imóveis"
     >
-      {/* Imagem de Fundo com Transição Suave */}
-      {banners.map((banner, index) => {
-        const isCurrent = index === currentIndex;
-        const bLayout = getLayoutClasses(banner.template || "institucional");
-        return (
-          <div
-            key={banner.id || index}
-            className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
-              isCurrent ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
-            }`}
-          >
-            <img
-              key={`${banner.id || index}-${banner.imageUrl || ""}`}
-              src={banner.imageUrl || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1400&auto=format&fit=crop"}
-              alt={banner.title}
-              loading={isCurrent ? "eager" : "lazy"}
-              decoding="async"
-              className="w-full h-full object-cover object-center transition-transform duration-700"
-            />
-            {/* Sobreposição parametrizável conforme o modelo de layout */}
-            {(banner.overlayOpacity ?? 45) > 0 && (
-              <div
-                className="absolute inset-0"
-                style={{ background: bLayout.overlayBg }}
-              />
-            )}
-          </div>
-        );
-      })}
+      {/* Fundo ambiente sutil desfocado para dar profundidade sem poluir a foto principal */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img
+          src={activeBanner.imageUrl || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1400&auto=format&fit=crop"}
+          alt=""
+          className="w-full h-full object-cover object-center scale-110 blur-2xl opacity-20 transition-all duration-700"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(120deg, rgba(8, 16, 35, ${Math.max(0.76, Math.min(0.95, overlayAlpha + 0.35))}) 0%, rgba(11, 22, 48, 0.86) 55%, rgba(8, 16, 35, 0.92) 100%)`
+          }}
+        />
+      </div>
 
-      {/* Moldura dourada exclusiva para o layout Premium / Luxo */}
+      {/* Moldura dourada sutil exclusiva para o layout Premium / Luxo */}
       {layout.showGoldFrame && (
-        <div className="pointer-events-none absolute inset-3 sm:inset-4 z-15 border border-amber-400/40 rounded-lg" />
+        <div className="pointer-events-none absolute inset-3 sm:inset-4 z-10 border border-amber-400/25 rounded-2xl" />
       )}
 
-      {/* Conteúdo Central do Banner Ativo (oculto automaticamente se o banner for apenas imagem limpa) */}
-      {(() => {
-        const hasBadge = Boolean((activeBanner.badge || "").trim());
-        const hasPrice = Boolean(activeBanner.showPrice && activeBanner.price && activeBanner.price > 0);
-        const hasTitle = Boolean((activeBanner.title || "").trim());
-        const hasSubtitle = Boolean((activeBanner.subtitle || "").trim());
-        const hasCta = Boolean((activeBanner.ctaText || "").trim());
-        const hasSource = Boolean(activeBanner.source || (activeBanner.author && !activeBanner.source && (hasTitle || hasSubtitle || hasBadge)));
-        const hasAnyContent = hasBadge || hasPrice || hasTitle || hasSubtitle || hasCta;
+      {/* Conteúdo Principal: Layout Editorial Limpo (Texto à esquerda + Foto 16:9 intacta à direita) */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-5 sm:pt-8 sm:pb-6 md:pt-10 md:pb-7">
+        {hasAnyContent ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Coluna da Foto Limpa (Proporção 16:9 / 16:10 sem texto e sem escurecimento por cima) */}
+            <div className="lg:col-span-7 order-1 lg:order-2">
+              <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] rounded-2xl overflow-hidden bg-slate-900/90 shadow-2xl shadow-black/50 ring-1 ring-white/15">
+                {banners.map((banner, index) => {
+                  const isCurrent = index === currentIndex;
+                  return (
+                    <div
+                      key={banner.id || index}
+                      className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
+                        isCurrent ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                      }`}
+                    >
+                      <img
+                        key={`${banner.id || index}-${banner.imageUrl || ""}`}
+                        src={banner.imageUrl || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1400&auto=format&fit=crop"}
+                        alt={banner.title || "Destaque Araújo Imóveis"}
+                        loading={isCurrent ? "eager" : "lazy"}
+                        decoding="async"
+                        className={`w-full h-full ${getObjectFitClass(banner.imageFit)} ${getObjectPosClass(banner.imagePosition)} transition-transform duration-700`}
+                      />
+                    </div>
+                  );
+                })}
 
-        if (!hasAnyContent) return null;
+                {/* Contador discreto no canto superior direito da moldura */}
+                <div className="absolute top-3 right-3 z-20 px-2.5 py-1 rounded-full bg-slate-950/65 backdrop-blur-md border border-white/15 text-[11px] font-mono text-slate-200">
+                  {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
+                </div>
+              </div>
+            </div>
 
-        return (
-          <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full pt-6 sm:pt-8 md:pt-10 pb-24 sm:pb-28">
-            <div className={layout.wrapperAlign}>
-              {/* Top Badge: Categoria / Identificação */}
+            {/* Coluna de Informações / Texto (100% legível, nunca cobre a foto do imóvel) */}
+            <div className="lg:col-span-5 order-2 lg:order-1 flex flex-col justify-center">
+              {/* Top Badge + Preço */}
               {(hasBadge || hasPrice) && (
-                <div className={layout.badgeRow}>
+                <div className="flex flex-wrap items-center gap-2 mb-3">
                   {hasBadge && (
                     <span className={layout.badgeClass}>
                       {getCategoryIcon(activeBanner.category)}
@@ -480,17 +504,9 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
                     </span>
                   )}
 
-                  {/* Selo de Preço se ativado */}
                   {hasPrice && (
                     <span className={layout.priceClass}>
                       R$ {activeBanner.price!.toLocaleString("pt-BR")}{(activeBanner.category || "").includes("locac") ? "/mês" : ""}
-                    </span>
-                  )}
-
-                  {/* Posição no Carrossel */}
-                  {activeTemplate !== "premium" && (
-                    <span className="text-[11px] text-slate-400 font-mono ml-auto hidden sm:inline-block">
-                      {String(currentIndex + 1).padStart(2, "0")} / {String(banners.length).padStart(2, "0")}
                     </span>
                   )}
                 </div>
@@ -499,7 +515,7 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
               {/* Título Principal */}
               {hasTitle && (
                 <h2
-                  className={`${layout.titleClass} ${customTitleSizeClass}`}
+                  className={`${layout.titleClass} ${customTitleSizeClass} !line-clamp-3`}
                   style={customFontFamily ? { fontFamily: customFontFamily } : undefined}
                 >
                   {activeBanner.title}
@@ -509,7 +525,7 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
               {/* Subtítulo / Descrição */}
               {hasSubtitle && (
                 <p
-                  className={`${layout.subtitleClass} ${customSubtitleSizeClass}`}
+                  className={`${layout.subtitleClass} ${customSubtitleSizeClass} !line-clamp-3`}
                   style={customFontFamily ? { fontFamily: customFontFamily } : undefined}
                 >
                   {activeBanner.subtitle}
@@ -518,7 +534,7 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
 
               {/* Botão de Ação (CTA) e Origem */}
               {(hasCta || hasSource) && (
-                <div className={layout.ctaRow}>
+                <div className="flex flex-wrap items-center gap-3 mt-1">
                   {hasCta && (
                     activeBanner.ctaTarget === "_blank" ? (
                       <a
@@ -541,14 +557,13 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
                     )
                   )}
 
-                  {/* Informação de Origem / Fonte */}
                   {activeBanner.source && (
-                    <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
+                    <span className="text-[11px] sm:text-xs text-slate-300/85 bg-white/5 px-2.5 py-1 rounded-md border border-white/10">
                       Fonte: <strong>{activeBanner.source}</strong>
                     </span>
                   )}
                   {activeBanner.author && !activeBanner.source && (hasTitle || hasSubtitle || hasBadge) && (
-                    <span className="text-[11px] sm:text-xs text-slate-300/80 bg-slate-900/60 px-2.5 py-1 rounded-md border border-slate-700/50 backdrop-blur-sm">
+                    <span className="text-[11px] sm:text-xs text-slate-300/85 bg-white/5 px-2.5 py-1 rounded-md border border-white/10">
                       Exclusividade: <strong>{activeBanner.author}</strong>
                     </span>
                   )}
@@ -556,59 +571,82 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
               )}
             </div>
           </div>
-        );
-      })()}
+        ) : (
+          /* Modo Banner Imagem Pura (sem texto): exibe a arte limpa centralizada em proporção widescreen */
+          <div className="relative w-full max-w-6xl mx-auto aspect-[16/9] sm:aspect-[21/9] rounded-2xl overflow-hidden bg-slate-900/90 shadow-2xl ring-1 ring-white/15">
+            {banners.map((banner, index) => {
+              const isCurrent = index === currentIndex;
+              return (
+                <div
+                  key={banner.id || index}
+                  className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
+                    isCurrent ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
+                  }`}
+                >
+                  <img
+                    key={`${banner.id || index}-${banner.imageUrl || ""}`}
+                    src={banner.imageUrl || "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1400&auto=format&fit=crop"}
+                    alt={banner.title || "Banner Araújo Imóveis"}
+                    loading={isCurrent ? "eager" : "lazy"}
+                    decoding="async"
+                    className={`w-full h-full ${getObjectFitClass(banner.imageFit)} ${getObjectPosClass(banner.imagePosition)}`}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
 
-      {/* Setas Laterais de Navegação */}
-      <button
-        type="button"
-        onClick={handlePrev}
-        aria-label="Banner anterior"
-        className="absolute left-2 sm:left-4 top-1/3 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white border border-white/10 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
-      >
-        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
-      </button>
+        {/* Controles Inferiores Limpos (Setas + Play/Pause + Bullets sem sobrepor nada) */}
+        <div className="mt-5 flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Banner anterior"
+            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all active:scale-95"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
 
-      <button
-        type="button"
-        onClick={handleNext}
-        aria-label="Próximo banner"
-        className="absolute right-2 sm:right-4 top-1/3 -translate-y-1/2 z-30 p-2 sm:p-2.5 rounded-full bg-slate-900/50 hover:bg-slate-900/80 text-white border border-white/10 backdrop-blur-md transition-all hover:scale-105 active:scale-95"
-      >
-        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
-      </button>
+          <button
+            type="button"
+            onClick={() => setIsPlaying(!isPlaying)}
+            aria-label={isPlaying ? "Pausar carrossel" : "Iniciar rotação automática"}
+            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 transition-colors"
+            title={isPlaying ? "Pausar rotação" : "Iniciar rotação"}
+          >
+            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          </button>
 
-      {/* Barra Inferior de Navegação e Bullets (Posicionada acima da sobreposição) */}
-      <div className="absolute bottom-24 sm:bottom-28 left-0 right-0 z-30 flex items-center justify-center gap-2 px-4">
-        {/* Play / Pause Toggle */}
-        <button
-          type="button"
-          onClick={() => setIsPlaying(!isPlaying)}
-          aria-label={isPlaying ? "Pausar carrossel" : "Iniciar rotação automática"}
-          className="p-1 rounded bg-slate-900/40 hover:bg-slate-900/70 text-slate-300 border border-white/10 backdrop-blur-sm mr-2 transition-colors"
-          title={isPlaying ? "Pausar rotação" : "Iniciar rotação"}
-        >
-          {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-        </button>
+          <div className="flex items-center gap-2 px-1">
+            {banners.map((b, idx) => {
+              const isActive = idx === currentIndex;
+              return (
+                <button
+                  key={b.id || idx}
+                  type="button"
+                  onClick={() => setCurrentIndex(idx)}
+                  aria-label={`Ir para banner ${idx + 1}: ${b.title || "Destaque"}`}
+                  aria-current={isActive ? "true" : "false"}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    isActive
+                      ? "w-8 bg-blue-500 shadow-sm shadow-blue-500/50"
+                      : "w-2 bg-white/35 hover:bg-white/65"
+                  }`}
+                />
+              );
+            })}
+          </div>
 
-        {/* Indicadores Bullets */}
-        {banners.map((b, idx) => {
-          const isActive = idx === currentIndex;
-          return (
-            <button
-              key={b.id || idx}
-              type="button"
-              onClick={() => setCurrentIndex(idx)}
-              aria-label={`Ir para banner ${idx + 1}: ${b.title}`}
-              aria-current={isActive ? "true" : "false"}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                isActive
-                  ? "w-8 bg-blue-500 shadow-sm shadow-blue-500/50"
-                  : "w-2 bg-white/40 hover:bg-white/70"
-              }`}
-            />
-          );
-        })}
+          <button
+            type="button"
+            onClick={handleNext}
+            aria-label="Próximo banner"
+            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all active:scale-95"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );

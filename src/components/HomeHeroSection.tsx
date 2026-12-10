@@ -80,7 +80,7 @@ export function HomeHeroSection({ initialHideBanners, children }: HomeHeroSectio
         className={
           hideBanners
             ? "relative z-30 w-full max-w-7xl mx-auto px-4 -mt-16 sm:-mt-20 mb-10"
-            : "relative z-30 w-full max-w-7xl mx-auto px-4 -mt-20 sm:-mt-24 md:-mt-28 mb-8"
+            : "relative z-30 w-full max-w-7xl mx-auto px-4 mt-6 sm:mt-8 mb-10"
         }
       >
         {children}
