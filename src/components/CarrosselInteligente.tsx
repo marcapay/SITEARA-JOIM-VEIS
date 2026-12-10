@@ -428,7 +428,7 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
 
   return (
     <div
-      className={`relative w-full overflow-hidden bg-[#081023] text-white select-none border-b border-blue-950/60 ${layout.topAccent}`}
+      className={`group relative w-full overflow-hidden bg-[#081023] text-white select-none border-b border-blue-950/60 ${layout.topAccent}`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={handleTouchStart}
@@ -597,57 +597,46 @@ export function CarrosselInteligente({ onHideBannersChange }: CarrosselInteligen
           </div>
         )}
 
-        {/* Controles Inferiores Limpos (Setas + Play/Pause + Bullets sem sobrepor nada) */}
-        <div className="mt-5 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={handlePrev}
-            aria-label="Banner anterior"
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all active:scale-95"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsPlaying(!isPlaying)}
-            aria-label={isPlaying ? "Pausar carrossel" : "Iniciar rotação automática"}
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 border border-white/15 transition-colors"
-            title={isPlaying ? "Pausar rotação" : "Iniciar rotação"}
-          >
-            {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-          </button>
-
-          <div className="flex items-center gap-2 px-1">
-            {banners.map((b, idx) => {
-              const isActive = idx === currentIndex;
-              return (
-                <button
-                  key={b.id || idx}
-                  type="button"
-                  onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Ir para banner ${idx + 1}: ${b.title || "Destaque"}`}
-                  aria-current={isActive ? "true" : "false"}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? "w-8 bg-blue-500 shadow-sm shadow-blue-500/50"
-                      : "w-2 bg-white/35 hover:bg-white/65"
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleNext}
-            aria-label="Próximo banner"
-            className="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white border border-white/15 transition-all active:scale-95"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+        {/* Indicadores Bullets Limpos */}
+        <div className="mt-5 flex items-center justify-center gap-2 px-1">
+          {banners.map((b, idx) => {
+            const isActive = idx === currentIndex;
+            return (
+              <button
+                key={b.id || idx}
+                type="button"
+                onClick={() => setCurrentIndex(idx)}
+                aria-label={`Ir para banner ${idx + 1}: ${b.title || "Destaque"}`}
+                aria-current={isActive ? "true" : "false"}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  isActive
+                    ? "w-8 bg-blue-500 shadow-sm shadow-blue-500/50"
+                    : "w-2 bg-white/35 hover:bg-white/65"
+                }`}
+              />
+            );
+          })}
         </div>
       </div>
+
+      {/* Setas Laterais (aparecem suavemente apenas ao passar o mouse sobre o banner) */}
+      <button
+        type="button"
+        onClick={handlePrev}
+        aria-label="Banner anterior"
+        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-slate-950/65 hover:bg-slate-900/90 text-white border border-white/15 backdrop-blur-md shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-105 active:scale-95"
+      >
+        <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+      </button>
+
+      <button
+        type="button"
+        onClick={handleNext}
+        aria-label="Próximo banner"
+        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 p-2.5 sm:p-3 rounded-full bg-slate-950/65 hover:bg-slate-900/90 text-white border border-white/15 backdrop-blur-md shadow-lg opacity-0 group-hover:opacity-100 pointer-events-none group-hover:pointer-events-auto transition-all duration-300 hover:scale-105 active:scale-95"
+      >
+        <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
+      </button>
     </div>
   );
 }
