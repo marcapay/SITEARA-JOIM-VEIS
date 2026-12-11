@@ -45,31 +45,34 @@ export function HomeHeroSection({ initialHideBanners, children }: HomeHeroSectio
           <CarrosselInteligente onHideBannersChange={setHideBanners} />
         </section>
       ) : (
-        <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0a1226] via-[#0f1d3d] to-[#172b59] pt-14 pb-28 sm:pt-20 sm:pb-32 px-4 border-b border-blue-900/40">
+        <section className="relative w-full overflow-hidden bg-gradient-to-br from-[#0a1226] via-[#0f1d3d] to-[#172b59] pt-7 pb-14 sm:pt-9 sm:pb-16 px-4 border-b border-blue-900/40">
           {/* Brilho sutil de fundo */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full bg-blue-500/15 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 right-10 w-[340px] h-[200px] rounded-full bg-sky-400/10 blur-3xl"
+            className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[680px] h-[240px] rounded-full bg-blue-500/15 blur-3xl"
           />
 
-          <div className="relative z-10 max-w-4xl mx-auto text-center space-y-3 sm:space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-sky-200 text-xs font-semibold backdrop-blur-sm">
+          <div className="relative z-10 max-w-5xl mx-auto text-center space-y-2.5 sm:space-y-3">
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-white/10 border border-white/15 text-sky-200 text-[11px] sm:text-xs font-semibold backdrop-blur-sm">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
-              <span>Araújo Imóveis • CRECI-MG J 08993 • Caratinga e Região</span>
+              <span>CRECI-MG J 08993 • Caratinga e Região</span>
             </div>
 
-            <h1 className="text-2xl sm:text-4xl md:text-[2.65rem] font-black text-white tracking-tight leading-tight">
-              Encontre o imóvel ideal em{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-400">
-                Caratinga e região
-              </span>
-            </h1>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3.5">
+              <img
+                src="/logo-araujo-azul.png"
+                alt="Logo Araújo Imóveis"
+                className="h-10 sm:h-12 md:h-14 w-auto object-contain shrink-0 drop-shadow-[0_2px_12px_rgba(56,189,248,0.35)]"
+              />
+              <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-white tracking-tight leading-tight">
+                Araújo Imóveis{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-blue-400">
+                  credibilidade começa no nome
+                </span>
+              </h1>
+            </div>
 
-            <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+            <p className="text-slate-300 text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed">
               Compra, venda, locação e investimentos selecionados com atendimento personalizado e máxima segurança jurídica.
             </p>
           </div>
@@ -79,7 +82,7 @@ export function HomeHeroSection({ initialHideBanners, children }: HomeHeroSectio
       <section
         className={
           hideBanners
-            ? "relative z-30 w-full max-w-7xl mx-auto px-4 -mt-16 sm:-mt-20 mb-10"
+            ? "relative z-30 w-full max-w-7xl mx-auto px-4 -mt-8 sm:-mt-10 mb-8"
             : "relative z-30 w-full max-w-7xl mx-auto px-4 mt-6 sm:mt-8 mb-10"
         }
       >
