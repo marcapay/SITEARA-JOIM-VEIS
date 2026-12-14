@@ -43,22 +43,10 @@ export function Footer() {
             Sua imobiliária de confiança em Caratinga e região. Encontre imóveis para alugar, comprar ou anuncie conosco com total transparência.
           </p>
           
-          <div className="flex flex-col gap-2 pt-2">
-            <div className="flex items-center gap-2.5">
-              <span className="text-xs font-mono text-blue-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg inline-block w-fit">
-                CRECI-MG J 08993
-              </span>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram Araújo Imóveis"
-                title="Siga @imobiliariaaraujoimoveis no Instagram"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white hover:opacity-90 hover:scale-105 transition-all shadow-sm"
-              >
-                <InstagramIcon className="w-4 h-4" />
-              </a>
-            </div>
+          <div className="flex flex-col gap-1 pt-2">
+            <span className="text-xs font-mono text-blue-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg inline-block w-fit">
+              CRECI-MG J 08993
+            </span>
             <p className="text-xs text-slate-400 italic">&quot;Credibilidade começa no nome&quot;</p>
           </div>
         </div>
